@@ -1,5 +1,7 @@
 #include "physics_system.h"
 
+#include <cassert>
+
 namespace core {
 physics_system physics_system::create() { return physics_system{}; }
 
