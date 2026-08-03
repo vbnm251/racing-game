@@ -7,7 +7,8 @@
 #include "render_types.h"
 
 namespace render {
-render_system::render_system(render::graphic_context&& ctx, render::window&& window, render::renderer&& renderer)
+render_system::render_system(render::graphic_context&& ctx, render::window&& window,
+                             render::renderer&& renderer)
     : ctx_(std::move(ctx)),
       window_(std::move(window)),
       renderer_(std::move(renderer)),

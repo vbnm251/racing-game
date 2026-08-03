@@ -123,7 +123,7 @@ bool game::create_car(const std::string& texture_path, grid_position grid_positi
   vec4 car_offset = used_default
                         ? vec4(0.0f, 0.0f, 0.0f, 0.0f)
                         : assets_manager_.get_car_offset(sprite_config.default_car,
-                                                        car_texture->width, car_texture->height);
+                                                         car_texture->width, car_texture->height);
 
   registry_.emplace<core::PhysicObjectKey>(id, core_id);
   registry_.emplace<render::texture_info>(id, texture_id, default_texture_rotation, car_offset);

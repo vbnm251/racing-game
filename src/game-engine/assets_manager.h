@@ -32,7 +32,7 @@ struct image_asset {
 class assets_manager {
  public:
   static std::expected<assets_manager, error_message> load(std::string assets_folder_location,
-                                                          assets_files files);
+                                                           assets_files files);
 
   assets_manager() = default;
 
@@ -57,7 +57,7 @@ class assets_manager {
   std::string assets_location_;
 
   static std::expected<car_config, error_message> load_car_config(logger* logger,
-                                                                const std::string& file_name);
+                                                                  const std::string& file_name);
 
   car_config car_config_;
 };

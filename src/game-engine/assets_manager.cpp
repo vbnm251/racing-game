@@ -14,7 +14,7 @@ void pixels_deleter::operator()(unsigned char* p) const {
 }
 
 std::expected<assets_manager, std::string> assets_manager::load(std::string assets_folder_location,
-                                                              assets_files files) {
+                                                                assets_files files) {
   assets_manager assets_manager;
   auto logger = logging_system::get_assets_logger();
   auto car_config = load_car_config(logger, assets_folder_location + files.car_config);
@@ -84,7 +84,8 @@ vec4 assets_manager::get_car_offset(int car_number, int width, int height) const
   return {x_offset, y_offset, w, h};
 }
 
-std::expected<image_asset, error_message> assets_manager::open_image(const std::string& path) const {
+std::expected<image_asset, error_message> assets_manager::open_image(
+    const std::string& path) const {
   LOG_TRACE_L1(logger_, "trying to open {}...", assets_location_ + path);
 
   int width, height, channels;

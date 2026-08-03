@@ -14,7 +14,7 @@ void physics_system::collide_all_objects() {
 }
 
 PhysicObjectKey physics_system::create_dynamic_object(std::size_t idx, engine::position pos,
-                                                     engine::rectangle size, physic_object obj) {
+                                                      engine::rectangle size, physic_object obj) {
   assert(objects.size() == positions.size() && positions.size() == ecs_indexes.size() &&
          "object, positions and idx must be the "
          "same size");

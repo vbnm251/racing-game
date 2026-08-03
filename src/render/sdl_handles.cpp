@@ -3,7 +3,8 @@
 #include <cassert>
 
 namespace render {
-graphic_context::graphic_context(graphic_context&& other) noexcept : initialized_(other.initialized_) {
+graphic_context::graphic_context(graphic_context&& other) noexcept
+    : initialized_(other.initialized_) {
   other.initialized_ = false;
 }
 
