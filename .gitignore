@@ -1,0 +1,45 @@
+# Build directories
+cmake-build-*/
+build/
+out/
+
+# IDE
+.idea/
+.vs/
+.vscode/
+*.swp
+*.swo
+
+# CMake generated
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+CMakeUserPresets.json
+_deps/
+compile_commands.json
+
+# Build artifacts
+Makefile
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.out
+*.pdb
+
+# Package managers
+vcpkg_installed/
+conan/
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini

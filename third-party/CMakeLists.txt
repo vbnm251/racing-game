@@ -1,0 +1,6 @@
+add_subdirectory(eigen)
+add_subdirectory(sdl3)
+add_subdirectory(quill)
+add_subdirectory(entt)
+add_subdirectory(stb-image)
+add_subdirectory(tomlcpp)
