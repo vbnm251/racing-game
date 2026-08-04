@@ -57,7 +57,7 @@ class logging_system {
     return main_logger_;
   }
 
-  // todo: rewrite
+  // todo: rewrite [[today]]
   static logger* get_game_logger() {
     assert(initialized);
     return quill::Frontend::get_logger(GAME_LOGGER);

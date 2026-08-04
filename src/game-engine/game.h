@@ -28,8 +28,6 @@ struct game {
        core::physics_system&& physics_system, input::input_system&& input_system);
 
   // CAR METHODS
-
-  // todo: add more information like positions etc
   bool create_car(const std::string& texture_path = "assets/gt3-cars.png",
                   grid_position grid_position = grid_position::FIRST);
 

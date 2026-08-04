@@ -52,13 +52,13 @@ void physics_system::update_physics(float dt) {
   }
 }
 
-// TODO: MOVE!!!
+// TODO: MOVE!!! [[today]]
 
 static constexpr float acceleration_force = 20000.0f;
 static constexpr float brake_force = 100000.0f;
 static constexpr float steering_ability = 1800.0f;
 
-// todo: need to store there
+// todo: need to store force parameters here
 void physics_system::update_objects(const std::vector<physic_object_control>& controls, float dt) {
   assert(controls.size() == objects.size());
   for (std::size_t i = 0; i < controls.size(); ++i) {

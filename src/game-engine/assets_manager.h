@@ -27,7 +27,7 @@ struct image_asset {
   int channels;
 };
 
-// todo: add cache
+// todo: add cache [[today]]
 
 class assets_manager {
  public:

@@ -71,7 +71,6 @@ void game::read_input() {
 void game::init_state() { create_car("assets/fer.png1", grid_position::FIRST); }
 
 void game::render_cars() const {
-  // todo: maybe get all cars simultaneously
   const auto cars = registry_.view<const core::PhysicObjectKey, const render::texture_info>();
   for (const auto& [entity, physics_key, texture_info] : cars.each()) {
     const auto position = physics_system_.get_position(physics_key);
@@ -87,7 +86,7 @@ void game::update() {
   physics_system_.update_objects({player_input}, DT);
 }
 
-// todo: pass car number
+// todo: pass car number instead of texture
 // todo: also add additional info about texture offset
 bool game::create_car(const std::string& texture_path, grid_position grid_position) {
   const auto& [default_car_texture, default_texture_rotation, sprite_config, physics] =

@@ -8,8 +8,6 @@
 namespace core {
 using PhysicObjectKey = std::uint32_t;
 
-// todo: maybe store object instead of pointers
-
 struct physics_system {
  private:
   static constexpr float COLLISION_ENERGY_LOSS = 0.4f;
@@ -20,7 +18,6 @@ struct physics_system {
   std::vector<engine::rectangle> sizes;
   std::vector<std::size_t> ecs_indexes;
 
-  // TODO: use some data structure for better collision detection
   void collide_all_objects();
 
  public:
