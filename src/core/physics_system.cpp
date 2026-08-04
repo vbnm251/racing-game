@@ -54,20 +54,20 @@ void physics_system::update_physics(float dt) {
 
 // TODO: MOVE!!! [[today]]
 
-static constexpr float acceleration_force = 20000.0f;
-static constexpr float brake_force = 100000.0f;
-static constexpr float steering_ability = 1800.0f;
+static constexpr float ACCELERATION_FORCE = 20000.0f;
+static constexpr float BRAKE_FORCE = 100000.0f;
+static constexpr float STEERING_ABILITY = 1800.0f;
 
 // todo: need to store force parameters here
 void physics_system::update_objects(const std::vector<physic_object_control>& controls, float dt) {
   assert(controls.size() == objects.size());
   for (std::size_t i = 0; i < controls.size(); ++i) {
-    accelerate(objects[i], acceleration_force * controls[i].acceleration, dt);
-    brake(objects[i], brake_force * controls[i].brake, dt);
+    accelerate(objects[i], ACCELERATION_FORCE * controls[i].acceleration, dt);
+    brake(objects[i], BRAKE_FORCE * controls[i].brake, dt);
     if (controls[i].drift_active) {
-      drift(objects[i], steering_ability * controls[i].steering, dt);
+      drift(objects[i], STEERING_ABILITY * controls[i].steering, dt);
     } else {
-      turn(objects[i], steering_ability * controls[i].steering, dt);
+      turn(objects[i], STEERING_ABILITY * controls[i].steering, dt);
     }
   }
 }

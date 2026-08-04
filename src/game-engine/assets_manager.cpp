@@ -45,14 +45,16 @@ std::expected<car_config, error_message> assets_manager::load_car_config(
   config.default_car_texture = tbl["default_car_texture"].value_or<std::string>("");
   config.default_texture_rotation = tbl["default_texture_rotation"].value_or<float>(0.0f);
 
-  if (auto gt3 = tbl["gt3"].as_table()) {
-    config.sprite_config.texture = gt3->get("texture")->value_or<std::string>("");
-    config.sprite_config.total_cars = gt3->get("total_cars")->value_or<int>(0);
-    if (auto sprite_size = gt3->get("sprite_size")->as_array()) {
+  if (auto sprites = tbl["sprites"].as_table()) {
+    config.sprite_config.texture = sprites->get("path")->value_or<std::string>("");
+    config.sprite_config.total_cars = sprites->get("total_cars")->value_or<int>(0);
+    if (auto sprite_size = sprites->get("sprite_size")->as_array()) {
       config.sprite_config.sprite_size = {sprite_size->get(0)->value_or<float>(0.0f),
                                           sprite_size->get(1)->value_or<float>(0.0f)};
     }
-    config.sprite_config.default_car = gt3->get("default_car")->value_or<int>(0);
+    config.sprite_config.default_car = sprites->get("default_car")->value_or<int>(0);
+  } else {
+    LOG_WARNING(logger, "table sprites not found");
   }
 
   if (auto physics = tbl["physics"].as_table()) {
@@ -61,8 +63,8 @@ std::expected<car_config, error_message> assets_manager::load_car_config(
       config.physics.car_size = {car_size->get(0)->value_or<float>(0.0f),
                                  car_size->get(1)->value_or<float>(0.0f)};
     }
-    config.physics.default_car_rotation =
-        physics->get("default_car_rotation")->value_or<float>(0.0f);
+  } else {
+    LOG_WARNING(logger, "table physics not found");
   }
 
   return config;

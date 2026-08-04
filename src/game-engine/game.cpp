@@ -111,11 +111,11 @@ bool game::create_car(const std::string& texture_path, grid_position grid_positi
     return false;
   }
 
-  // todo: implement position logic depending on track and grid_position
+  // todo: implement position and rotation logic depending on track and grid_position
   auto id = registry_.create();
   const auto core_id = physics_system_.create_dynamic_object(
-      static_cast<std::size_t>(id), {200.0f, 200.0f, physics.default_car_rotation},
-      physics.car_size, {physics.car_weight, 0.0f, 0.0f, 0.f});
+      static_cast<std::size_t>(id), {200.0f, 200.0f, 90.0f}, physics.car_size,
+      {physics.car_weight, 0.0f, 0.0f, 0.f});
 
   LOG_TRACE_L3(logger_, "default car is {}", sprite_config.default_car);
 
@@ -125,7 +125,8 @@ bool game::create_car(const std::string& texture_path, grid_position grid_positi
                                                          car_texture->width, car_texture->height);
 
   registry_.emplace<core::PhysicObjectKey>(id, core_id);
-  registry_.emplace<render::texture_info>(id, texture_id, default_texture_rotation, car_offset);
+  registry_.emplace<render::texture_info>(
+      id, texture_id, default_texture_rotation, car_offset);
 
   return true;
 }

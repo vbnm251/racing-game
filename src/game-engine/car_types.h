@@ -9,7 +9,6 @@
 struct car_physics_config {
   float car_weight;
   engine::rectangle car_size;
-  float default_car_rotation;
 };
 
 struct car_sprite_config {
