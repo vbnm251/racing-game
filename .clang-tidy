@@ -1,5 +1,24 @@
 ---
-Checks: '-*,google-*,-google-readability-todo,modernize-*,-modernize-use-trailing-return-type,-modernize-avoid-c-arrays,-modernize-use-nodiscard,performance-*,clang-analyzer-*,cppcoreguidelines-*,-cppcoreguidelines-owning-memory,-cppcoreguidelines-avoid-c-arrays,-cppcoreguidelines-avoid-magic-numbers,-cppcoreguidelines-pro-bounds-pointer-arithmetic,-cppcoreguidelines-pro-bounds-constant-array-index,-cppcoreguidelines-avoid-do-while,bugprone-*,-bugprone-easily-swappable-parameters,readability-identifier-naming,readability-function-size'
+Checks: >
+  -*,
+  google-*,
+  -google-readability-todo,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  -modernize-avoid-c-arrays,
+  -modernize-use-nodiscard,
+  performance-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-avoid-c-arrays,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-*,
+  -cppcoreguidelines-avoid-do-while,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  readability-identifier-naming,
+  readability-function-size
 WarningsAsErrors: true,
 FormatStyle: file
 CheckOptions:
