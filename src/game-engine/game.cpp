@@ -29,10 +29,7 @@ std::expected<game, std::string> game::create(std::string_view title) {
     return std::unexpected(render_system_init.error());
   }
 
-  auto assets_system_init = assets::assets_manager::load("assets/", {"car.toml"});
-  if (!assets_system_init) {
-    LOG_ERROR(logger, "failed to initialized assets system: {}", assets_system_init.error());
-  }
+  auto assets_system_init = assets::assets_manager::create("assets/");
 
   auto physics_system_init = core::physics_system::create();
 
@@ -40,7 +37,7 @@ std::expected<game, std::string> game::create(std::string_view title) {
 
   LOG_DEBUG(logger, "all game systems initialized");
 
-  auto new_game = game(std::move(assets_system_init.value()), std::move(render_system_init.value()),
+  auto new_game = game(std::move(assets_system_init), std::move(render_system_init.value()),
                        std::move(physics_system_init), std::move(input_system_init));
 
   new_game.init_state();
@@ -68,7 +65,7 @@ void game::read_input() {
                   .drift_active = input.key_pressed(input::key::SPACE)};
 }
 
-void game::init_state() { create_car("assets/fer.png1", grid_position::FIRST); }
+void game::init_state() { create_car(grid_position::FIRST); }
 
 void game::render_cars() const {
   const auto cars = registry_.view<const core::PhysicObjectKey, const render::texture_info>();
@@ -88,45 +85,42 @@ void game::update() {
 
 // todo: pass car number instead of texture
 // todo: also add additional info about texture offset
-bool game::create_car(const std::string& texture_path, grid_position grid_position) {
-  const auto& [default_car_texture, default_texture_rotation, sprite_config, physics] =
-      assets_manager_.get_car_config();
-
-  auto car_texture = assets_manager_.open_image(sprite_config.texture);
-  bool used_default = false;
-  if (!car_texture) {
-    LOG_WARNING(logger_, "texture path {} is invalid, using default {}", sprite_config.texture,
-                default_car_texture);
-    car_texture = assets_manager_.open_image(default_car_texture);
-    if (!car_texture) {
-      LOG_CRITICAL(logger_, "default texture {} not found", default_car_texture);
-      return false;
-    }
-    used_default = true;
-  }
-  auto texture_id = render_system_.load_texture(
-      {car_texture->width, car_texture->height, car_texture->pixels.get()});
-  if (texture_id == render::INVALID_TEXTURE_ID) {
-    LOG_ERROR(logger_, "texture manager inner error: {}");
+bool game::create_car(grid_position grid_position) {
+  auto car_config_init = assets_manager_.open_config_file<config::car_config>("car.toml");
+  if (!car_config_init) {
+    LOG_ERROR(logger_, "failed to load car config car.toml");
     return false;
   }
 
-  // todo: implement position and rotation logic depending on track and grid_position
+  const auto* car_config = std::move(car_config_init.value());
+  const auto& [default_car_texture, default_texture_rotation, sprite_config, physics] = *car_config;
+
+  const auto car_texture = assets_manager_.open_image(sprite_config.texture);
+  if (!car_texture) {
+    LOG_WARNING(logger_, "failed to load texture {}: {}", sprite_config.texture,
+                car_texture.error());
+    return false;
+  }
+  const auto texture_id = render_system_.load_texture(car_texture.value());
+  if (texture_id == render::INVALID_TEXTURE_ID) {
+    LOG_WARNING(logger_, "texture manager internal error");
+    return false;
+  }
+
   auto id = registry_.create();
   const auto core_id = physics_system_.create_dynamic_object(
       static_cast<std::size_t>(id), {200.0f, 200.0f, 90.0f}, physics.car_size,
       {physics.car_weight, 0.0f, 0.0f, 0.f});
 
   LOG_TRACE_L3(logger_, "default car is {}", sprite_config.default_car);
+  vec4 car_offset = car_config->get_car_offset(sprite_config.default_car, car_texture->width,
+                                               car_texture->height);
 
-  vec4 car_offset = used_default
-                        ? vec4(0.0f, 0.0f, 0.0f, 0.0f)
-                        : assets_manager_.get_car_offset(sprite_config.default_car,
-                                                         car_texture->width, car_texture->height);
+  LOG_TRACE_L1(logger_, "car offset is {}, {}, {}, {}", car_offset.x(), car_offset.y(),
+               car_offset.z(), car_offset.w());
 
   registry_.emplace<core::PhysicObjectKey>(id, core_id);
-  registry_.emplace<render::texture_info>(
-      id, texture_id, default_texture_rotation, car_offset);
+  registry_.emplace<render::texture_info>(id, texture_id, default_texture_rotation, car_offset);
 
   return true;
 }
