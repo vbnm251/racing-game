@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "physic_object.h"
+#include "vehicle.h"
 
 namespace core {
 using PhysicObjectKey = std::uint32_t;
@@ -16,15 +17,15 @@ struct physics_system {
   std::vector<physic_object> objects;
   std::vector<engine::position> positions;
   std::vector<engine::rectangle> sizes;
-  std::vector<std::size_t> ecs_indexes;
+  std::vector<vehicle::vehicle_params> vehicle_params;
 
   void collide_all_objects();
 
  public:
   static physics_system create();
 
-  PhysicObjectKey create_dynamic_object(std::size_t idx, engine::position pos,
-                                        engine::rectangle size, physic_object obj);
+  PhysicObjectKey create_vehicle(std::size_t idx, engine::position pos, engine::rectangle size,
+                                 physic_object obj, vehicle::vehicle_params params);
 
   const physic_object& get_physic_object(PhysicObjectKey key) const;
 
@@ -32,10 +33,8 @@ struct physics_system {
 
   const engine::rectangle& get_rectangle(PhysicObjectKey key) const;
 
-  void update_physics(float dt);
-
   // todo: need to pass force parameters here
-  void update_objects(const std::vector<physic_object_control>& controls, float dt);
+  void update_objects(const std::vector<vehicle::vehicle_control>& controls, float dt);
 };
 }  // namespace core
 #endif  // PHYSICS_SYSTEM_H

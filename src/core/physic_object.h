@@ -11,26 +11,18 @@ struct physic_object {
   float normal_speed;
 };
 
-struct physic_object_control {
-  float acceleration = 0.0f;  // from 0 to 1
-  float brake = 0.0f;
-  float steering = 0.0f;  // from -1 to 1
-  bool drift_active = false;
+struct physics_object_resistance_params {
+  float lateral_grip;
+  float angular_drag;
+  float forward_drag;
 };
 
 void update_position(const physic_object& physic_object, engine::position& pos, float dt);
 
-void resistance(physic_object& physic_object, float dt);
+void resistance(physic_object& physic_object, physics_object_resistance_params resistance_params,
+                float dt);
 
 void collide(engine::position& first_pos, physic_object& first, engine::position& second_pos,
              physic_object& second, float coef);
-
-void turn(physic_object& obj, float torque, float dt);
-
-void brake(physic_object& obj, float force, float dt);
-
-void accelerate(physic_object& obj, float force, float dt);
-
-void drift(physic_object& obj, float torque, float dt);
 }  // namespace core
 #endif  // PHYSIC_OBJECT_H

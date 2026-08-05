@@ -78,10 +78,7 @@ void game::render_cars() const {
   }
 }
 
-void game::update() {
-  physics_system_.update_physics(DT);
-  physics_system_.update_objects({player_input}, DT);
-}
+void game::update() { physics_system_.update_objects({player_input}, DT); }
 
 // todo: pass car number instead of texture
 // todo: also add additional info about texture offset
@@ -108,9 +105,9 @@ bool game::create_car(grid_position grid_position) {
   }
 
   auto id = registry_.create();
-  const auto core_id = physics_system_.create_dynamic_object(
+  const auto core_id = physics_system_.create_vehicle(
       static_cast<std::size_t>(id), {200.0f, 200.0f, 90.0f}, physics.car_size,
-      {physics.car_weight, 0.0f, 0.0f, 0.f});
+      {physics.car_weight, 0.0f, 0.0f, 0.f}, car_config->physics.vehicle_params);
 
   LOG_TRACE_L3(logger_, "default car is {}", sprite_config.default_car);
   vec4 car_offset = car_config->get_car_offset(sprite_config.default_car, car_texture->width,

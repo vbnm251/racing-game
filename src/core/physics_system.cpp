@@ -15,16 +15,17 @@ void physics_system::collide_all_objects() {
   }
 }
 
-PhysicObjectKey physics_system::create_dynamic_object(std::size_t idx, engine::position pos,
-                                                      engine::rectangle size, physic_object obj) {
-  assert(objects.size() == positions.size() && positions.size() == ecs_indexes.size() &&
+PhysicObjectKey physics_system::create_vehicle(std::size_t idx, engine::position pos,
+                                               engine::rectangle size, physic_object obj,
+                                               vehicle::vehicle_params params) {
+  assert(objects.size() == positions.size() &&
          "object, positions and idx must be the "
          "same size");
 
   objects.push_back(std::move(obj));
   positions.push_back(std::move(pos));
   sizes.push_back(std::move(size));
-  ecs_indexes.push_back(idx);
+  vehicle_params.push_back(std::move(params));
 
   return objects.size() - 1;
 }
@@ -44,30 +45,26 @@ const engine::rectangle& physics_system::get_rectangle(PhysicObjectKey key) cons
   return sizes[key];
 }
 
-void physics_system::update_physics(float dt) {
-  collide_all_objects();
-  for (std::size_t i = 0; i < positions.size(); ++i) {
-    update_position(objects[i], positions[i], dt);
-    resistance(objects[i], dt);
-  }
-}
+void physics_system::update_objects(const std::vector<vehicle::vehicle_control>& controls,
+                                    float dt) {
+  // collide_all_objects();
 
-// TODO: MOVE!!! [[today]]
-
-static constexpr float ACCELERATION_FORCE = 20000.0f;
-static constexpr float BRAKE_FORCE = 100000.0f;
-static constexpr float STEERING_ABILITY = 1800.0f;
-
-// todo: need to store force parameters here
-void physics_system::update_objects(const std::vector<physic_object_control>& controls, float dt) {
   assert(controls.size() == objects.size());
   for (std::size_t i = 0; i < controls.size(); ++i) {
-    accelerate(objects[i], ACCELERATION_FORCE * controls[i].acceleration, dt);
-    brake(objects[i], BRAKE_FORCE * controls[i].brake, dt);
+    const auto& params = vehicle_params[i];
+
+    update_position(objects[i], positions[i], dt);
+    resistance(objects[i], params.resistance_params, dt);
+
+    vehicle::accelerate(objects[i],
+                        params.force_params.acceleration_force * controls[i].acceleration, dt);
+    vehicle::brake(objects[i], params.force_params.brake_force * controls[i].brake, dt);
     if (controls[i].drift_active) {
-      drift(objects[i], STEERING_ABILITY * controls[i].steering, dt);
+      vehicle::drift(objects[i], params.force_params.steering_force * controls[i].steering,
+                     params.drift_params, dt);
     } else {
-      turn(objects[i], STEERING_ABILITY * controls[i].steering, dt);
+      vehicle::turn(objects[i], params.force_params.steering_force * controls[i].steering,
+                    params.steering_damping, dt);
     }
   }
 }

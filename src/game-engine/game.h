@@ -20,7 +20,7 @@ struct game {
   core::physics_system physics_system_;
   input::input_system input_system_;
 
-  core::physic_object_control player_input;
+  core::vehicle::vehicle_control player_input;
 
   game();
 
