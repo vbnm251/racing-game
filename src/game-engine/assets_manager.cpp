@@ -42,9 +42,9 @@ std::expected<raw_image, error_message> assets_manager::open_image(const std::st
   LOG_DEBUG(logger_, "file {} loaded", assets_location_ + path);
 
   image_asset asset = {.pixels = std::unique_ptr<unsigned char, pixels_deleter>(pixels),
-                             .width = width,
-                             .height = height,
-                             .channels = channels};
+                       .width = width,
+                       .height = height,
+                       .channels = channels};
 
   const auto img = raw_image(asset);
   images_[path] = std::move(asset);

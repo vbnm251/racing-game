@@ -6,21 +6,14 @@
 #include <toml++/toml.hpp>
 
 #include "basic_types.h"
-#include "core/movement_types.h"
+#include "core/vehicle.h"
 
 namespace config {
-
-struct car_physics_tuning {
-  core::tuning::object_resistance_ability resistance_ability;
-  core::tuning::object_drift_parameters drift_parameters;
-  core::tuning::object_steering_damping steering_damping;
-};
 
 struct car_physics_config {
   float car_weight;
   engine::rectangle car_size;
-  core::tuning::object_movement object_movement;
-  car_physics_tuning tuning;
+  core::vehicle::vehicle_params vehicle_params;
 };
 
 struct car_sprite_config {

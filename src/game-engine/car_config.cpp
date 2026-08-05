@@ -35,31 +35,34 @@ std::expected<car_config, engine::error_message> car_config::load(const toml::ta
     return std::unexpected("missing 'car_size' in table 'physics'");
   }
 
-  config.physics.object_movement.acceleration_force =
+  core::vehicle::vehicle_params vehicle_params;
+
+  vehicle_params.force_params.acceleration_force =
       tbl["physics"]["acceleration_force"].value_or<float>(0.0f);
-  config.physics.object_movement.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
-  config.physics.object_movement.steering_force =
+  vehicle_params.force_params.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
+  vehicle_params.force_params.steering_force =
       tbl["physics"]["steering_ability"].value_or<float>(0.0f);
 
-  // --- Тюнинг ---
-  config.physics.tuning.steering_damping.steering_damping =
+  vehicle_params.steering_damping.steering_damping =
       tbl["physics"]["tuning"]["steering_damping"].value_or<float>(0.0f);
-  config.physics.tuning.steering_damping.angular_damping =
+  vehicle_params.steering_damping.angular_damping =
       tbl["physics"]["tuning"]["angular_damping"].value_or<float>(0.0f);
 
-  config.physics.tuning.drift_parameters.drift_slip_factor =
+  vehicle_params.drift_params.drift_slip_factor =
       tbl["physics"]["tuning"]["drift_slip_factor"].value_or<float>(0.0f);
-  config.physics.tuning.drift_parameters.drift_forward_loss =
+  vehicle_params.drift_params.drift_forward_loss =
       tbl["physics"]["tuning"]["drift_forward_loss"].value_or<float>(0.0f);
-  config.physics.tuning.drift_parameters.drift_oversteer_factor =
+  vehicle_params.drift_params.drift_oversteer_factor =
       tbl["physics"]["tuning"]["drift_oversteer_factor"].value_or<float>(0.0f);
 
-  config.physics.tuning.resistance_ability.lateral_grip =
+  vehicle_params.resistance_params.lateral_grip =
       tbl["physics"]["tuning"]["lateral_grip"].value_or<float>(0.0f);
-  config.physics.tuning.resistance_ability.angular_drag =
+  vehicle_params.resistance_params.angular_drag =
       tbl["physics"]["tuning"]["angular_drag"].value_or<float>(0.0f);
-  config.physics.tuning.resistance_ability.forward_drag =
+  vehicle_params.resistance_params.forward_drag =
       tbl["physics"]["tuning"]["forward_drag"].value_or<float>(0.0f);
+
+  config.physics.vehicle_params = std::move(vehicle_params);
 
   return config;
 }
