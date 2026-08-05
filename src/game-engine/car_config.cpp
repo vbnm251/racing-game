@@ -4,59 +4,62 @@
 
 namespace config {
 
-// todo: fix on missing
 std::expected<car_config, engine::error_message> car_config::load(const toml::table& tbl) {
   car_config config;
+
   config.default_car_texture = tbl["default_car_texture"].value_or<std::string>("");
   config.default_texture_rotation = tbl["default_texture_rotation"].value_or<float>(0.0f);
 
-  if (auto sprites = tbl["sprites"].as_table()) {
-    config.sprite_config.texture = sprites->get("path")->value_or<std::string>("");
-    config.sprite_config.total_cars = sprites->get("total_cars")->value_or<int>(0);
-    if (auto sprite_size = sprites->get("sprite_size")->as_array()) {
-      config.sprite_config.sprite_size = {sprite_size->get(0)->value_or<float>(0.0f),
-                                          sprite_size->get(1)->value_or<float>(0.0f)};
-    }
-    config.sprite_config.default_car = sprites->get("player_car")->value_or<int>(0);
+  if (!tbl["sprites"].is_table()) return std::unexpected("missing table 'sprites'");
+  if (!tbl["physics"].is_table()) return std::unexpected("missing table 'physics'");
+  if (!tbl["physics"]["tuning"].is_table())
+    return std::unexpected("missing table 'physics.tuning'");
+
+  config.sprite_config.texture = tbl["sprites"]["path"].value_or<std::string>("");
+  config.sprite_config.total_cars = tbl["sprites"]["total_cars"].value_or<int>(0);
+  config.sprite_config.default_car = tbl["sprites"]["player_car"].value_or<int>(0);
+
+  if (auto sprite_size = tbl["sprites"]["sprite_size"].as_array()) {
+    config.sprite_config.sprite_size = {sprite_size->get(0)->value_or<float>(0.0f),
+                                        sprite_size->get(1)->value_or<float>(0.0f)};
   } else {
-    return std::unexpected("missing table 'sprites'");
+    return std::unexpected("missing 'sprite size' in table 'sprites'");
   }
 
-  if (auto physics = tbl["physics"].as_table()) {
-    config.physics.car_weight = physics->get("car_weight")->value_or<float>(0.0f);
-    if (const auto car_size = physics->get("car_size")->as_array()) {
-      config.physics.car_size = {.w = car_size->get(0)->value_or<float>(0.0f),
-                                 .h = car_size->get(1)->value_or<float>(0.0f)};
-    }
-    config.physics.object_movement.acceleration_force =
-        physics->get("acceleration_force")->value_or<float>(0.0f);
-    config.physics.object_movement.brake_force = physics->get("brake_force")->value_or<float>(0.0f);
-    config.physics.object_movement.steering_force =
-        physics->get("steering_ability")->value_or<float>(0.0f);
+  config.physics.car_weight = tbl["physics"]["car_weight"].value_or<float>(0.0f);
 
-    if (auto tuning = physics->get("tuning")->as_table()) {
-      config.physics.tuning.steering_damping.steering_damping =
-          tuning->get("steering_damping")->value_or<float>(0.0f);
-      config.physics.tuning.steering_damping.angular_damping =
-          tuning->get("angular_damping")->value_or<float>(0.0f);
-      config.physics.tuning.drift_parameters.drift_slip_factor =
-          tuning->get("drift_slip_factor")->value_or<float>(0.0f);
-      config.physics.tuning.drift_parameters.drift_forward_loss =
-          tuning->get("drift_forward_loss")->value_or<float>(0.0f);
-      config.physics.tuning.drift_parameters.drift_oversteer_factor =
-          tuning->get("drift_oversteer_factor")->value_or<float>(0.0f);
-      config.physics.tuning.resistance_ability.lateral_grip =
-          tuning->get("lateral_grip")->value_or<float>(0.0f);
-      config.physics.tuning.resistance_ability.angular_drag =
-          tuning->get("angular_drag")->value_or<float>(0.0f);
-      config.physics.tuning.resistance_ability.forward_drag =
-          tuning->get("forward_drag")->value_or<float>(0.0f);
-    } else {
-      return std::unexpected("missing table 'physics.tuning'");
-    }
+  if (auto car_size = tbl["physics"]["car_size"].as_array()) {
+    config.physics.car_size = {.w = car_size->get(0)->value_or<float>(0.0f),
+                               .h = car_size->get(1)->value_or<float>(0.0f)};
   } else {
-    return std::unexpected("missing table 'physics");
+    return std::unexpected("missing 'car_size' in table 'physics'");
   }
+
+  config.physics.object_movement.acceleration_force =
+      tbl["physics"]["acceleration_force"].value_or<float>(0.0f);
+  config.physics.object_movement.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
+  config.physics.object_movement.steering_force =
+      tbl["physics"]["steering_ability"].value_or<float>(0.0f);
+
+  // --- Тюнинг ---
+  config.physics.tuning.steering_damping.steering_damping =
+      tbl["physics"]["tuning"]["steering_damping"].value_or<float>(0.0f);
+  config.physics.tuning.steering_damping.angular_damping =
+      tbl["physics"]["tuning"]["angular_damping"].value_or<float>(0.0f);
+
+  config.physics.tuning.drift_parameters.drift_slip_factor =
+      tbl["physics"]["tuning"]["drift_slip_factor"].value_or<float>(0.0f);
+  config.physics.tuning.drift_parameters.drift_forward_loss =
+      tbl["physics"]["tuning"]["drift_forward_loss"].value_or<float>(0.0f);
+  config.physics.tuning.drift_parameters.drift_oversteer_factor =
+      tbl["physics"]["tuning"]["drift_oversteer_factor"].value_or<float>(0.0f);
+
+  config.physics.tuning.resistance_ability.lateral_grip =
+      tbl["physics"]["tuning"]["lateral_grip"].value_or<float>(0.0f);
+  config.physics.tuning.resistance_ability.angular_drag =
+      tbl["physics"]["tuning"]["angular_drag"].value_or<float>(0.0f);
+  config.physics.tuning.resistance_ability.forward_drag =
+      tbl["physics"]["tuning"]["forward_drag"].value_or<float>(0.0f);
 
   return config;
 }
