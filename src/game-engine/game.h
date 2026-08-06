@@ -20,7 +20,7 @@ struct game {
   core::physics_system physics_system_;
   input::input_system input_system_;
 
-  core::physic_object_control player_input;
+  core::vehicle::vehicle_control player_input;
 
   game();
 
@@ -28,8 +28,7 @@ struct game {
        core::physics_system&& physics_system, input::input_system&& input_system);
 
   // CAR METHODS
-  bool create_car(const std::string& texture_path = "assets/gt3-cars.png",
-                  grid_position grid_position = grid_position::FIRST);
+  bool create_car(grid_position grid_position = grid_position::FIRST);
 
   void init_state();
 

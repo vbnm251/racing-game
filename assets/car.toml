@@ -1,16 +1,22 @@
+# common config for all cars
 default_car_texture = "ferrai.png"
 default_texture_rotation = -90
 
-[gt3]
-texture = "gt3-cars.png"
+# config for player car
+[sprites]
+path = "gt3-cars.png"
 total_cars = 22
 sprite_size = [241, 416]
-
-# default car from texture file (0-indexed)
-# must be an integer between 0 and max_cars - 1
-default_car = 10
+player_car = 15
 
 [physics]
-car_weight = 1000.0
-car_size = [110, 210]
-default_car_rotation = 0
+car_weight = 1200.0
+car_size = [1.5, 3]
+acceleration_force = 14000.0
+brake_force = 20000.0
+max_wheel_angle = 0.5
+cornering_stiffness = 100000.0
+grip = 1.6
+drift_grip_factor = 0.1
+angular_damp = 4.0
+forward_damp = 1.5

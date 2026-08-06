@@ -1,20 +1,15 @@
 #ifndef RACING_ASSETS_MANAGER_H
 #define RACING_ASSETS_MANAGER_H
 
+#include <entt/entt.hpp>
 #include <expected>
 #include <string>
 
 #include "basic_types.h"
-#include "car_types.h"
+#include "car_config.h"
 #include "logging_system.h"
 
 namespace engine::assets {
-
-struct assets_files {
-  std::string car_config;
-};
-
-using error_message = std::string;
 
 struct pixels_deleter {
   void operator()(unsigned char* p) const;
@@ -25,14 +20,12 @@ struct image_asset {
   int width;
   int height;
   int channels;
+  explicit operator raw_image() const;
 };
-
-// todo: add cache [[today]]
 
 class assets_manager {
  public:
-  static std::expected<assets_manager, error_message> load(std::string assets_folder_location,
-                                                           assets_files files);
+  static assets_manager create(std::string assets_folder_location);
 
   assets_manager() = default;
 
@@ -40,26 +33,45 @@ class assets_manager {
 
   assets_manager& operator=(const assets_manager&) = delete;
 
-  assets_manager(assets_manager&&) = default;
+  assets_manager(assets_manager&&) noexcept = default;
 
   assets_manager& operator=(assets_manager&&) = default;
 
   ~assets_manager() = default;
 
-  const car_config& get_car_config() const;
+  std::expected<raw_image, error_message> open_image(const std::string& path);
 
-  vec4 get_car_offset(int car_number, int width, int height) const;
+  template <typename config_type>
+  std::expected<const config_type*, error_message> open_config_file(const std::string& path) {
+    if (auto it = config_files_.find(path); it != config_files_.end()) {
+      return entt::any_cast<config_type>(&it->second);
+    }
 
-  std::expected<image_asset, error_message> open_image(const std::string& path) const;
+    LOG_TRACE_L1(logger_, "opening file {}", assets_location_ + path);
+    auto tbl = toml::parse_file(assets_location_ + path);
+    if (!tbl) {
+      LOG_WARNING(logger_, "failed to open file: {}: {}", assets_location_ + path,
+                  tbl.error().description());
+      return std::unexpected(std::string(tbl.error().description()));
+    }
+
+    LOG_TRACE_L1(logger_, "file {} opened, parsing started...", assets_location_ + path);
+
+    std::expected<config_type, error_message> parsed_config = config_type::load(tbl.table());
+    if (!parsed_config) {
+      LOG_WARNING(logger_, "error while parsing {}: {}", path, parsed_config.error());
+      return std::unexpected(parsed_config.error());
+    }
+    auto [it, inserted] = config_files_.insert({path, std::move(parsed_config.value())});
+    return entt::any_cast<config_type>(&it->second);
+    ;
+  }
 
  private:
   logger* logger_;
   std::string assets_location_;
-
-  static std::expected<car_config, error_message> load_car_config(logger* logger,
-                                                                  const std::string& file_name);
-
-  car_config car_config_;
+  std::unordered_map<std::string, entt::any> config_files_;
+  std::unordered_map<std::string, image_asset> images_;
 };
 }  // namespace engine::assets
 

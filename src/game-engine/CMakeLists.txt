@@ -4,13 +4,14 @@ target_sources(game-engine
         PUBLIC
         "game.h"
         "assets_manager.h"
-        "car_types.h"
         PRIVATE
+        "car_config.h"
         "game.cpp"
         "assets_manager.cpp"
+        "car_config.cpp"
 )
 
 target_link_libraries(game-engine
-        PUBLIC render physics input_h EnTT quill
-        PRIVATE tomlplusplus_tomlplusplus stb_image
+        PUBLIC quill render physics input_h EnTT tomlplusplus_tomlplusplus
+        PRIVATE stb_image
 )

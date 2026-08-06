@@ -11,6 +11,8 @@ using vec4 = Eigen::Vector4f;
 using raw_coordinates = vec2;
 using position = vec3;
 
+using error_message = std::string;
+
 struct rectangle {
   float w;
   float h;
