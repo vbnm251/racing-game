@@ -65,8 +65,8 @@ void physics_system::update_objects(const std::vector<vehicle::vehicle_control>&
     }
 
     vehicle::turn(objects[i], sizes[i], controls[i].steering * params.force_params.max_wheel_angle,
-                  {params.force_params.grip, rear_grip},
-                  params.force_params.cornering_stiffness, dt);
+                  {params.force_params.grip, rear_grip}, params.force_params.cornering_stiffness,
+                  dt);
 
     update_position(objects[i], positions[i], dt);
   }

@@ -30,7 +30,8 @@ struct vehicle_control {
   bool drift_active = false;
 };
 
-void turn(physic_object& obj, engine::rectangle rect, float angle, vehicle_grip grip, float cornering_stiffness, float dt);
+void turn(physic_object& obj, engine::rectangle rect, float angle, vehicle_grip grip,
+          float cornering_stiffness, float dt);
 
 void brake(physic_object& obj, float braking_force, float dt);
 

@@ -35,7 +35,8 @@ std::expected<car_config, engine::error_message> car_config::load(const toml::ta
 
   config.physics.vehicle_params.force_params.acceleration_force =
       tbl["physics"]["acceleration_force"].value_or<float>(0.0f);
-  config.physics.vehicle_params.force_params.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
+  config.physics.vehicle_params.force_params.brake_force =
+      tbl["physics"]["brake_force"].value_or<float>(0.0f);
   config.physics.vehicle_params.force_params.max_wheel_angle =
       tbl["physics"]["max_wheel_angle"].value_or<float>(0.0f);
 
