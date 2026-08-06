@@ -17,6 +17,6 @@ brake_force = 20000.0
 max_wheel_angle = 0.5
 cornering_stiffness = 100000.0
 grip = 1.6
-drift_grip_factor = 0.35
+drift_grip_factor = 0.1
 angular_damp = 4.0
 forward_damp = 1.5
