@@ -40,20 +40,16 @@ std::expected<car_config, engine::error_message> car_config::load(const toml::ta
   vehicle_params.force_params.acceleration_force =
       tbl["physics"]["acceleration_force"].value_or<float>(0.0f);
   vehicle_params.force_params.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
-  vehicle_params.force_params.steering_force =
-      tbl["physics"]["steering_ability"].value_or<float>(0.0f);
+  vehicle_params.force_params.max_wheel_angle =
+      tbl["physics"]["max_wheel_angle"].value_or<float>(0.0f);
 
-  vehicle_params.steering_damping.steering_damping =
-      tbl["physics"]["tuning"]["steering_damping"].value_or<float>(0.0f);
-  vehicle_params.steering_damping.angular_damping =
+  vehicle_params.cornering_params.cornering_stiffness =
+      tbl["physics"]["tuning"]["cornering_stiffness"].value_or<float>(0.0f);
+  vehicle_params.cornering_params.angular_damping =
       tbl["physics"]["tuning"]["angular_damping"].value_or<float>(0.0f);
 
-  vehicle_params.drift_params.drift_slip_factor =
-      tbl["physics"]["tuning"]["drift_slip_factor"].value_or<float>(0.0f);
-  vehicle_params.drift_params.drift_forward_loss =
-      tbl["physics"]["tuning"]["drift_forward_loss"].value_or<float>(0.0f);
-  vehicle_params.drift_params.drift_oversteer_factor =
-      tbl["physics"]["tuning"]["drift_oversteer_factor"].value_or<float>(0.0f);
+  vehicle_params.drift_params.drift_grip_multiplier =
+      tbl["physics"]["tuning"]["drift_grip_multiplier"].value_or<float>(0.0f);
 
   vehicle_params.resistance_params.lateral_grip =
       tbl["physics"]["tuning"]["lateral_grip"].value_or<float>(0.0f);

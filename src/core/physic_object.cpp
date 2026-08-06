@@ -30,5 +30,28 @@ void collide(engine::position& first_pos, physic_object& first, engine::position
              physic_object& second, float coef) {
   // TODO: implement
 }
+void apply_forward_force(physic_object& obj, float force, float dt) {
+  obj.forward_speed += (force / obj.weight) * dt;
+}
+
+void apply_normal_force(physic_object& obj, float force, float dt) {
+  obj.normal_speed += (force / obj.weight) * dt;
+}
+
+void apply_torque(physic_object& obj, float torque, float moment_of_inertia, float dt) {
+  obj.angular_speed += (torque / moment_of_inertia) * dt;
+}
+
+void apply_forward_impulse(physic_object& obj, float impulse) {
+  obj.forward_speed += (impulse / obj.weight);
+}
+
+void apply_normal_impulse(physic_object& obj, float impulse) {
+  obj.normal_speed += (impulse / obj.weight);
+}
+
+void apply_angular_impulse(physic_object& obj, float angular_impulse, float moment_of_inertia) {
+  obj.angular_speed += (angular_impulse / moment_of_inertia);
+}
 
 }  // namespace core

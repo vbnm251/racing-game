@@ -24,5 +24,17 @@ void resistance(physic_object& physic_object, physics_object_resistance_params r
 
 void collide(engine::position& first_pos, physic_object& first, engine::position& second_pos,
              physic_object& second, float coef);
+
+void apply_forward_force(physic_object& obj, float force, float dt);
+
+void apply_normal_force(physic_object& obj, float force, float dt);
+
+void apply_torque(physic_object& obj, float torque, float moment_of_inertia, float dt);
+
+void apply_forward_impulse(physic_object& obj, float impulse);
+
+void apply_normal_impulse(physic_object& obj, float impulse);
+
+void apply_angular_impulse(physic_object& obj, float angular_impulse, float moment_of_inertia);
 }  // namespace core
 #endif  // PHYSIC_OBJECT_H

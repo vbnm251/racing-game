@@ -54,18 +54,21 @@ void physics_system::update_objects(const std::vector<vehicle::vehicle_control>&
     const auto& params = vehicle_params[i];
 
     update_position(objects[i], positions[i], dt);
-    resistance(objects[i], params.resistance_params, dt);
+
+    float current_lateral_grip = params.resistance_params.lateral_grip;
+    if (controls[i].drift_active) {
+        current_lateral_grip *= params.drift_params.drift_grip_multiplier;
+    }
+
+    physics_object_resistance_params current_resistance = params.resistance_params;
+    current_resistance.lateral_grip = current_lateral_grip;
+    resistance(objects[i], current_resistance, dt);
 
     vehicle::accelerate(objects[i],
                         params.force_params.acceleration_force * controls[i].acceleration, dt);
     vehicle::brake(objects[i], params.force_params.brake_force * controls[i].brake, dt);
-    if (controls[i].drift_active) {
-      vehicle::drift(objects[i], params.force_params.steering_force * controls[i].steering,
-                     params.drift_params, dt);
-    } else {
-      vehicle::turn(objects[i], params.force_params.steering_force * controls[i].steering,
-                    params.steering_damping, dt);
-    }
+    
+    vehicle::turn(objects[i], sizes[i], controls[i].steering, params.force_params.max_wheel_angle, current_lateral_grip, params.cornering_params.cornering_stiffness, dt);
   }
 }
 }  // namespace core
