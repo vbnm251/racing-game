@@ -10,6 +10,8 @@
 
 namespace config {
 
+static constexpr float METERS_PIXELS_FACTOR = 40.0f;
+
 struct car_physics_config {
   float car_weight;
   engine::rectangle car_size;
@@ -35,6 +37,15 @@ struct car_config {
 };
 
 }  // namespace config
+
+namespace engine {
+
+inline float meters_to_pixels(float meter) { return meter * config::METERS_PIXELS_FACTOR; }
+
+inline rectangle meters_to_pixels(rectangle size) {
+  return {meters_to_pixels(size.w), meters_to_pixels(size.h)};
+}
+}  // namespace engine
 
 // grid positioning
 enum class grid_position : uint8_t { FIRST, SECOND, THIRD, FOURTH };

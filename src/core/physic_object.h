@@ -12,9 +12,8 @@ struct physic_object {
 };
 
 struct physics_object_resistance_params {
-  float lateral_grip;
-  float angular_drag;
-  float forward_drag;
+  float angular_damp;
+  float forward_damp;
 };
 
 void update_position(const physic_object& physic_object, engine::position& pos, float dt);
@@ -36,5 +35,8 @@ void apply_forward_impulse(physic_object& obj, float impulse);
 void apply_normal_impulse(physic_object& obj, float impulse);
 
 void apply_angular_impulse(physic_object& obj, float angular_impulse, float moment_of_inertia);
+
+void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::vec2 point,
+                            engine::position pos, float moment_of_inertia);
 }  // namespace core
 #endif  // PHYSIC_OBJECT_H

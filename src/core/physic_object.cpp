@@ -21,9 +21,8 @@ void update_position(const physic_object& physic_object, engine::position& pos, 
 }
 
 void resistance(physic_object& obj, physics_object_resistance_params params, float dt) {
-  obj.forward_speed = apply_friction(obj.forward_speed, params.forward_drag * dt);
-  obj.normal_speed = apply_friction(obj.normal_speed, params.lateral_grip * dt);
-  obj.angular_speed = apply_friction(obj.angular_speed, params.angular_drag * dt);
+  obj.forward_speed = subtract(obj.forward_speed, params.forward_damp * dt);
+  obj.angular_speed = subtract(obj.angular_speed, params.angular_damp * dt);
 }
 
 void collide(engine::position& first_pos, physic_object& first, engine::position& second_pos,
@@ -31,15 +30,18 @@ void collide(engine::position& first_pos, physic_object& first, engine::position
   // TODO: implement
 }
 void apply_forward_force(physic_object& obj, float force, float dt) {
-  obj.forward_speed += (force / obj.weight) * dt;
+  const float impulse = force * dt;
+  apply_forward_impulse(obj, impulse);
 }
 
 void apply_normal_force(physic_object& obj, float force, float dt) {
-  obj.normal_speed += (force / obj.weight) * dt;
+  const float impulse = force * dt;
+  apply_normal_impulse(obj, impulse);
 }
 
 void apply_torque(physic_object& obj, float torque, float moment_of_inertia, float dt) {
-  obj.angular_speed += (torque / moment_of_inertia) * dt;
+  const float impulse = torque * dt;
+  apply_angular_impulse(obj, impulse, moment_of_inertia);
 }
 
 void apply_forward_impulse(physic_object& obj, float impulse) {
@@ -52,6 +54,24 @@ void apply_normal_impulse(physic_object& obj, float impulse) {
 
 void apply_angular_impulse(physic_object& obj, float angular_impulse, float moment_of_inertia) {
   obj.angular_speed += (angular_impulse / moment_of_inertia);
+}
+
+void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::vec2 point,
+                            engine::position pos, float moment_of_inertia) {
+  engine::vec2 r = point - engine::vec2(pos.x(), pos.y());
+
+  float angular_impulse = r.x() * impulse.y() - r.y() * impulse.x();
+  apply_angular_impulse(obj, angular_impulse, moment_of_inertia);
+
+  float angle_rad = core::deg_to_rad(pos.z());
+  float cos_angle = std::cos(angle_rad);
+  float sin_angle = std::sin(angle_rad);
+
+  float forward_impulse = impulse.x() * cos_angle + impulse.y() * sin_angle;
+  float normal_impulse = -impulse.x() * sin_angle + impulse.y() * cos_angle;
+
+  apply_forward_impulse(obj, forward_impulse);
+  apply_normal_impulse(obj, normal_impulse);
 }
 
 }  // namespace core

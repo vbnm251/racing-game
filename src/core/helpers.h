@@ -16,12 +16,13 @@ inline float deg_to_rad(float deg) { return deg * (static_cast<float>(std::numbe
 
 inline float square(engine::rectangle rect) { return rect.w * rect.h; }
 
-// todo: something more friendly for avx
-inline float apply_friction(float current_velocity, float friction_amount) {
-  if (std::abs(current_velocity) <= friction_amount) {
-    return 0.0f;
-  }
-  return std::copysign(std::abs(current_velocity) - friction_amount, current_velocity);
+inline float moment_of_inertia(engine::rectangle rect, float weight) {
+  return (weight / 12.0f) * (rect.w * rect.w + rect.h * rect.h);
+}
+
+inline float subtract(float current_velocity, float delta) {
+  float new_magnitude = std::max(0.0f, std::abs(current_velocity) - delta);
+  return std::copysign(new_magnitude, current_velocity);
 }
 }  // namespace core
 

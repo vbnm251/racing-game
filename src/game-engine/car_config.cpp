@@ -12,8 +12,6 @@ std::expected<car_config, engine::error_message> car_config::load(const toml::ta
 
   if (!tbl["sprites"].is_table()) return std::unexpected("missing table 'sprites'");
   if (!tbl["physics"].is_table()) return std::unexpected("missing table 'physics'");
-  if (!tbl["physics"]["tuning"].is_table())
-    return std::unexpected("missing table 'physics.tuning'");
 
   config.sprite_config.texture = tbl["sprites"]["path"].value_or<std::string>("");
   config.sprite_config.total_cars = tbl["sprites"]["total_cars"].value_or<int>(0);
@@ -35,30 +33,23 @@ std::expected<car_config, engine::error_message> car_config::load(const toml::ta
     return std::unexpected("missing 'car_size' in table 'physics'");
   }
 
-  core::vehicle::vehicle_params vehicle_params;
-
-  vehicle_params.force_params.acceleration_force =
+  config.physics.vehicle_params.force_params.acceleration_force =
       tbl["physics"]["acceleration_force"].value_or<float>(0.0f);
-  vehicle_params.force_params.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
-  vehicle_params.force_params.max_wheel_angle =
+  config.physics.vehicle_params.force_params.brake_force = tbl["physics"]["brake_force"].value_or<float>(0.0f);
+  config.physics.vehicle_params.force_params.max_wheel_angle =
       tbl["physics"]["max_wheel_angle"].value_or<float>(0.0f);
 
-  vehicle_params.cornering_params.cornering_stiffness =
-      tbl["physics"]["tuning"]["cornering_stiffness"].value_or<float>(0.0f);
-  vehicle_params.cornering_params.angular_damping =
-      tbl["physics"]["tuning"]["angular_damping"].value_or<float>(0.0f);
+  config.physics.vehicle_params.force_params.cornering_stiffness =
+      tbl["physics"]["cornering_stiffness"].value_or<float>(0.0f);
+  config.physics.vehicle_params.force_params.grip = tbl["physics"]["grip"].value_or<float>(0.0f);
 
-  vehicle_params.drift_params.drift_grip_multiplier =
-      tbl["physics"]["tuning"]["drift_grip_multiplier"].value_or<float>(0.0f);
+  config.physics.vehicle_params.drift_grip_factor =
+      tbl["physics"]["drift_grip_factor"].value_or<float>(0.0f);
 
-  vehicle_params.resistance_params.lateral_grip =
-      tbl["physics"]["tuning"]["lateral_grip"].value_or<float>(0.0f);
-  vehicle_params.resistance_params.angular_drag =
-      tbl["physics"]["tuning"]["angular_drag"].value_or<float>(0.0f);
-  vehicle_params.resistance_params.forward_drag =
-      tbl["physics"]["tuning"]["forward_drag"].value_or<float>(0.0f);
-
-  config.physics.vehicle_params = std::move(vehicle_params);
+  config.physics.vehicle_params.damping_params.angular_damp =
+      tbl["physics"]["angular_damp"].value_or<float>(0.0f);
+  config.physics.vehicle_params.damping_params.forward_damp =
+      tbl["physics"]["forward_damp"].value_or<float>(0.0f);
 
   return config;
 }

@@ -74,7 +74,7 @@ void game::render_cars() const {
     const auto rectangle = physics_system_.get_rectangle(physics_key);
 
     // LOG_TRACE_L3(logger_, "car position is {}, car sizes {}", position.x(), rectangle.h);
-    render_system_.render_rectangle(position, rectangle, texture_info);
+    render_system_.render_rectangle(position, engine::meters_to_pixels(rectangle), texture_info);
   }
 }
 
