@@ -12,12 +12,13 @@ render_system::render_system(render::graphic_context&& ctx, render::window&& win
     : ctx_(std::move(ctx)),
       window_(std::move(window)),
       renderer_(std::move(renderer)),
-      logger_(engine::logging_system::get_render_logger()) {}
+      logger_(engine::logging_system::get_logger(engine::logging_system::Logger::render)) {}
 
-render_system::render_system() : logger_(engine::logging_system::get_render_logger()) {}
+render_system::render_system()
+    : logger_(engine::logging_system::get_logger(engine::logging_system::Logger::render)) {}
 
 std::expected<render_system, std::string> render_system::create(render_config config) {
-  auto* logger = engine::logging_system::get_render_logger();
+  auto* logger = engine::logging_system::get_logger(engine::logging_system::Logger::render);
 
   LOG_TRACE_L1(logger, "RenderSystem::create() called");
 

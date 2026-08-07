@@ -19,7 +19,7 @@ image_asset::operator raw_image() const {
 assets_manager assets_manager::create(std::string assets_folder_location) {
   assets_manager manager;
   manager.assets_location_ = std::move(assets_folder_location);
-  manager.logger_ = engine::logging_system::get_input_logger();
+  manager.logger_ = engine::logging_system::get_logger(engine::logging_system::Logger::assets);
   return manager;
 }
 

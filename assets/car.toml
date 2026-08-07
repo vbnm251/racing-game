@@ -7,16 +7,16 @@ default_texture_rotation = -90
 path = "gt3-cars.png"
 total_cars = 22
 sprite_size = [241, 416]
-player_car = 15
+player_car = 1
 
 [physics]
 car_weight = 1200.0
-car_size = [1.5, 3]
-acceleration_force = 14000.0
-brake_force = 20000.0
+car_size = [2, 3.5]
+acceleration_force = 9500.0
+brake_force = 14000.0
 max_wheel_angle = 0.5
 cornering_stiffness = 100000.0
-grip = 1.6
+grip = 1.0
 drift_grip_factor = 0.1
 angular_damp = 4.0
 forward_damp = 1.5

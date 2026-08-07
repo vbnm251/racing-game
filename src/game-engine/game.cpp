@@ -7,18 +7,18 @@
 #include "input/keycodes.h"
 
 namespace engine {
-game::game() : logger_(logging_system::get_game_logger()) {}
+game::game() : logger_(logging_system::get_logger(logging_system::Logger::game)) {}
 
 game::game(assets::assets_manager&& assets_manager, render::render_system&& render_system,
            core::physics_system&& physics_system, input::input_system&& input_system)
-    : logger_(logging_system::get_game_logger()),
+    : logger_(logging_system::get_logger(logging_system::Logger::game)),
       assets_manager_(std::move(assets_manager)),
       render_system_(std::move(render_system)),
       physics_system_(std::move(physics_system)),
       input_system_(std::move(input_system)) {}
 
 std::expected<game, std::string> game::create(std::string_view title) {
-  auto* logger = logging_system::get_game_logger();
+  auto* logger = logging_system::get_logger(logging_system::Logger::game);
 
   LOG_TRACE_L1(logger, "game::create() called");
 
