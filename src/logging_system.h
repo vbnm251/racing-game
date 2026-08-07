@@ -6,21 +6,24 @@
 #include <quill/LogMacros.h>
 #include <quill/sinks/ConsoleSink.h>
 
+#include <array>
 #include <cassert>
+#include <type_traits>
 
 namespace engine {
 using logger = quill::Logger;
 
 class logging_system {
  private:
-  static inline logger* main_logger_ = nullptr;
+  static inline logger* main_logger = nullptr;
   static constexpr auto CONSOLE_SINK = "console_sink";
   static constexpr auto MAIN_LOGGER = "main";
 
-  static constexpr auto RENDER_LOGGER = "render";
-  static constexpr auto GAME_LOGGER = "game";
-  static constexpr auto ASSETS_LOGGER = "assets";
-  static constexpr auto INPUT_LOGGER = "input";
+ public:
+  enum class Logger : uint8_t { game, render, assets, input };
+
+ private:
+  static constexpr std::array logger_names = {"game", "render", "assets", "input"};
 
   static inline bool initialized = false;
 
@@ -35,47 +38,30 @@ class logging_system {
   }
 
  public:
-  static logger* init() {
+  static engine::logger* init() {
     if (initialized) {
-      return main_logger_;
+      return main_logger;
     }
 
     quill::Backend::start();
 
     const auto console_sink = quill::Frontend::create_sink<quill::ConsoleSink>(CONSOLE_SINK);
-    main_logger_ = quill::Frontend::create_logger(MAIN_LOGGER, console_sink);
+    main_logger = quill::Frontend::create_logger(MAIN_LOGGER, console_sink);
 
-    quill::Frontend::create_logger(GAME_LOGGER, console_sink);
-    quill::Frontend::create_logger(RENDER_LOGGER, console_sink);
-    quill::Frontend::create_logger(ASSETS_LOGGER, console_sink);
-    quill::Frontend::create_logger(INPUT_LOGGER, console_sink);
+    for (const auto name : logger_names) {
+      quill::Frontend::create_logger(name, console_sink);
+    }
 
     initialized = true;
 
     set_runtime_loglevel(quill::LogLevel::TraceL3);
 
-    return main_logger_;
+    return main_logger;
   }
 
-  // todo: rewrite [[today]]
-  static logger* get_game_logger() {
+  static engine::logger* get_logger(Logger logger) {
     assert(initialized);
-    return quill::Frontend::get_logger(GAME_LOGGER);
-  }
-
-  static logger* get_render_logger() {
-    assert(initialized);
-    return quill::Frontend::get_logger(RENDER_LOGGER);
-  }
-
-  static logger* get_assets_logger() {
-    assert(initialized);
-    return quill::Frontend::get_logger(ASSETS_LOGGER);
-  }
-
-  static logger* get_input_logger() {
-    assert(initialized);
-    return quill::Frontend::get_logger(INPUT_LOGGER);
+    return quill::Frontend::get_logger(logger_names[std::to_underlying(logger)]);
   }
 };
 }  // namespace engine

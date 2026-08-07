@@ -24,7 +24,7 @@ void sdl_surface_deleter::operator()(SDL_Surface* s) const {
 }
 
 texture_id texture_system::load_texture(const renderer& renderer, const engine::raw_image& img) {
-  auto* logger = engine::logging_system::get_render_logger();
+  auto* logger = engine::logging_system::get_logger(engine::logging_system::Logger::render);
 
   const int pitch = img.width * 4;
   // Use a unique_ptr for automatic memory management of the surface

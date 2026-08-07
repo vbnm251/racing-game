@@ -8,7 +8,7 @@ bool input_state::key_pressed(std::uint8_t scancode) const { return keys[scancod
 input_system input_system::create() {
   input_system sys;
   sys.quit_requested_ = false;
-  sys.logger_ = engine::logging_system::get_input_logger();
+  sys.logger_ = engine::logging_system::get_logger(engine::logging_system::Logger::input);
   return sys;
 }
 
