@@ -3,10 +3,10 @@
 
 #include <entt/entt.hpp>
 #include <expected>
+#include <fstream>
 #include <string>
 
 #include "basic_types.h"
-#include "car_config.h"
 #include "logging_system.h"
 
 namespace engine::assets {
@@ -47,28 +47,25 @@ class assets_manager {
       return entt::any_cast<config_type>(&it->second);
     }
 
-    LOG_TRACE_L1(logger_, "opening file {}", assets_location_ + path);
-    auto tbl = toml::parse_file(assets_location_ + path);
-    if (!tbl) {
-      LOG_WARNING(logger_, "failed to open file: {}: {}", assets_location_ + path,
-                  tbl.error().description());
-      return std::unexpected(std::string(tbl.error().description()));
+    std::ifstream file(assets_location_ + path);
+    if (!file.is_open()) {
+      LOG_WARNING(logger_, "failed to open file: {}", assets_location_ + path);
+      return std::unexpected("failed to open file: " + assets_location_ + path);
     }
+    LOG_DEBUG(logger_, "file {} opened", assets_location_ + path);
+    std::string raw_str((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    auto parsed_config = config_type::load(raw_str);
 
-    LOG_TRACE_L1(logger_, "file {} opened, parsing started...", assets_location_ + path);
-
-    std::expected<config_type, error_message> parsed_config = config_type::load(tbl.table());
     if (!parsed_config) {
       LOG_WARNING(logger_, "error while parsing {}: {}", path, parsed_config.error());
       return std::unexpected(parsed_config.error());
     }
     auto [it, inserted] = config_files_.insert({path, std::move(parsed_config.value())});
     return entt::any_cast<config_type>(&it->second);
-    ;
   }
 
  private:
-  logger* logger_;
+  logger* logger_ = logging_system::get_logger(logging_system::Logger::assets);
   std::string assets_location_;
   std::unordered_map<std::string, entt::any> config_files_;
   std::unordered_map<std::string, image_asset> images_;

@@ -3,7 +3,6 @@
 
 #include <expected>
 #include <string>
-#include <toml++/toml.hpp>
 
 #include "basic_types.h"
 #include "core/vehicle.h"
@@ -31,7 +30,7 @@ struct car_config {
   car_sprite_config sprite_config;
   car_physics_config physics;
 
-  static std::expected<car_config, engine::error_message> load(const toml::table& tbl);
+  static std::expected<car_config, engine::error_message> load(const std::string&);
 
   engine::vec4 get_car_offset(int car_number, int width, int height) const;
 };

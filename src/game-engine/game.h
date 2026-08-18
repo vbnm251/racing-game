@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "assets_manager.h"
+#include "car_config.h"
 #include "core/physics_system.h"
 #include "entt/entt.hpp"
 #include "input/input_system.h"
@@ -33,8 +34,6 @@ struct game {
   void init_state();
 
   void render_cars() const;
-
-  // EntityKey create_player(GridPosition grid_position);
 
  public:
   static std::expected<game, std::string> create(std::string_view title);

@@ -1,10 +1,18 @@
 #include "car_config.h"
 
+#include <toml++/toml.hpp>
+
 #include "logging_system.h"
 
 namespace config {
 
-std::expected<car_config, engine::error_message> car_config::load(const toml::table& tbl) {
+std::expected<car_config, engine::error_message> car_config::load(const std::string& toml_str) {
+  auto parse_result = toml::parse(toml_str);
+  if (!parse_result) {
+    return std::unexpected(std::string(parse_result.error().description()));
+  }
+
+  const auto& tbl = parse_result.table();
   car_config config;
 
   config.default_car_texture = tbl["default_car_texture"].value_or<std::string>("");
