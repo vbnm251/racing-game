@@ -96,4 +96,14 @@ inline std::uint32_t strip_flags(std::uint32_t raw_gid) { return raw_gid & ~GID_
 
 }  // namespace config
 
+namespace racing_game {
+class track {
+ public:
+  track(config::track_config track, config::tileset_config tileset);
+
+ private:
+  // need to unpack texture_info and rectangle from config and store that some way
+};
+}  // namespace racing_game
+
 #endif  // RACING_TRACK_CONFIG_H

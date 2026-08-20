@@ -4,7 +4,7 @@
 
 #include "basic_types.h"
 
-namespace core {
+namespace math {
 inline void shift(engine::position& pos, engine::vec2 shift_vec) {
   pos.x() += shift_vec.x();
   pos.y() += shift_vec.y();
@@ -24,6 +24,6 @@ inline float subtract(float current_velocity, float delta) {
   float new_magnitude = std::max(0.0f, std::abs(current_velocity) - delta);
   return std::copysign(new_magnitude, current_velocity);
 }
-}  // namespace core
+}  // namespace math
 
 #endif  // RACING_HELPERS_H

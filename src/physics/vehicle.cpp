@@ -2,13 +2,13 @@
 
 #include "helpers.h"
 
-namespace core::vehicle {
+namespace physics::vehicle {
 
 void turn(physic_object& obj, engine::rectangle rect, float angle, vehicle_grip grip,
           float cornering_stiffness, float dt) {
   const float l_f = rect.h / 2;
   const float l_r = rect.h / 2;
-  const float moment_inertia = core::moment_of_inertia(rect, obj.weight);
+  const float moment_inertia = math::moment_of_inertia(rect, obj.weight);
 
   const float safe_v_long = std::max(std::abs(obj.forward_speed), 0.1f);
 
@@ -37,11 +37,11 @@ void turn(physic_object& obj, engine::rectangle rect, float angle, vehicle_grip 
 
 void brake(physic_object& obj, float braking_force, float dt) {
   float delta_v = (braking_force * dt) / obj.weight;
-  obj.forward_speed = core::subtract(obj.forward_speed, delta_v);
+  obj.forward_speed = math::subtract(obj.forward_speed, delta_v);
 }
 
 void accelerate(physic_object& obj, float acceleration_force, float dt) {
   apply_forward_force(obj, acceleration_force, dt);
 }
 
-}  // namespace core::vehicle
+}  // namespace physics::vehicle

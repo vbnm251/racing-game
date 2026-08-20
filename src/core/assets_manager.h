@@ -9,7 +9,7 @@
 #include "basic_types.h"
 #include "logging_system.h"
 
-namespace engine::assets {
+namespace engine {
 
 struct pixels_deleter {
   void operator()(unsigned char* p) const;
@@ -70,6 +70,6 @@ class assets_manager {
   std::unordered_map<std::string, entt::any> config_files_;
   std::unordered_map<std::string, image_asset> images_;
 };
-}  // namespace engine::assets
+}  // namespace engine
 
 #endif  // RACING_ASSETS_MANAGER_H

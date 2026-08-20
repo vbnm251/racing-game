@@ -2,7 +2,7 @@
 
 #include <cassert>
 
-namespace core {
+namespace physics {
 physics_system physics_system::create() { return physics_system{}; }
 
 void physics_system::collide_all_objects() {
@@ -15,7 +15,7 @@ void physics_system::collide_all_objects() {
   }
 }
 
-PhysicObjectKey physics_system::create_vehicle(std::size_t idx, engine::position pos,
+physic_object_key physics_system::create_vehicle(std::size_t idx, engine::position pos,
                                                engine::rectangle size, physic_object obj,
                                                vehicle::vehicle_params params) {
   assert(objects.size() == positions.size() &&
@@ -30,17 +30,17 @@ PhysicObjectKey physics_system::create_vehicle(std::size_t idx, engine::position
   return objects.size() - 1;
 }
 
-const physic_object& physics_system::get_physic_object(PhysicObjectKey key) const {
+const physic_object& physics_system::get_physic_object(physic_object_key key) const {
   assert(key < objects.size() && "PhysicObjectKey out of range");
   return objects[key];
 }
 
-const engine::position& physics_system::get_position(PhysicObjectKey key) const {
+const engine::position& physics_system::get_position(physic_object_key key) const {
   assert(key < objects.size() && "PhysicObjectKey out of range");
   return positions[key];
 }
 
-const engine::rectangle& physics_system::get_rectangle(PhysicObjectKey key) const {
+const engine::rectangle& physics_system::get_rectangle(physic_object_key key) const {
   assert(key < objects.size() && "PhysicObjectKey out of range");
   return sizes[key];
 }
@@ -71,4 +71,4 @@ void physics_system::update_objects(const std::vector<vehicle::vehicle_control>&
     update_position(objects[i], positions[i], dt);
   }
 }
-}  // namespace core
+}  // namespace physics

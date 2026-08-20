@@ -1,14 +1,13 @@
 #include "physic_object.h"
 
 #include <cmath>
-#include <iostream>
 
 #include "helpers.h"
 
-namespace core {
+namespace physics {
 
 void update_position(const physic_object& physic_object, engine::position& pos, float dt) {
-  const float angle_rad = core::deg_to_rad(pos.z());
+  const float angle_rad = math::deg_to_rad(pos.z());
   const float cos_angle = std::cos(angle_rad);
   const float sin_angle = std::sin(angle_rad);
 
@@ -16,13 +15,13 @@ void update_position(const physic_object& physic_object, engine::position& pos, 
       (physic_object.forward_speed * cos_angle - physic_object.normal_speed * sin_angle) * dt,
       (physic_object.forward_speed * sin_angle + physic_object.normal_speed * cos_angle) * dt};
 
-  shift(pos, shift_vec);
-  rotate(pos, physic_object.angular_speed * dt);
+  math::shift(pos, shift_vec);
+  math::rotate(pos, physic_object.angular_speed * dt);
 }
 
 void resistance(physic_object& obj, physics_object_resistance_params params, float dt) {
-  obj.forward_speed = subtract(obj.forward_speed, params.forward_damp * dt);
-  obj.angular_speed = subtract(obj.angular_speed, params.angular_damp * dt);
+  obj.forward_speed = math::subtract(obj.forward_speed, params.forward_damp * dt);
+  obj.angular_speed = math::subtract(obj.angular_speed, params.angular_damp * dt);
 }
 
 void collide(engine::position& first_pos, physic_object& first, engine::position& second_pos,
@@ -63,7 +62,7 @@ void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::ve
   float angular_impulse = r.x() * impulse.y() - r.y() * impulse.x();
   apply_angular_impulse(obj, angular_impulse, moment_of_inertia);
 
-  float angle_rad = core::deg_to_rad(pos.z());
+  float angle_rad = math::deg_to_rad(pos.z());
   float cos_angle = std::cos(angle_rad);
   float sin_angle = std::sin(angle_rad);
 
@@ -74,4 +73,4 @@ void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::ve
   apply_normal_impulse(obj, normal_impulse);
 }
 
-}  // namespace core
+}  // namespace physics

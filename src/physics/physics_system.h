@@ -6,8 +6,8 @@
 #include "physic_object.h"
 #include "vehicle.h"
 
-namespace core {
-using PhysicObjectKey = std::uint32_t;
+namespace physics {
+using physic_object_key = std::uint32_t;
 
 struct physics_system {
  private:
@@ -24,17 +24,17 @@ struct physics_system {
  public:
   static physics_system create();
 
-  PhysicObjectKey create_vehicle(std::size_t idx, engine::position pos, engine::rectangle size,
+  physic_object_key create_vehicle(std::size_t idx, engine::position pos, engine::rectangle size,
                                  physic_object obj, vehicle::vehicle_params params);
 
-  const physic_object& get_physic_object(PhysicObjectKey key) const;
+  const physic_object& get_physic_object(physic_object_key key) const;
 
-  const engine::position& get_position(PhysicObjectKey key) const;
+  const engine::position& get_position(physic_object_key key) const;
 
-  const engine::rectangle& get_rectangle(PhysicObjectKey key) const;
+  const engine::rectangle& get_rectangle(physic_object_key key) const;
 
   // todo: need to pass force parameters here
   void update_objects(const std::vector<vehicle::vehicle_control>& controls, float dt);
 };
-}  // namespace core
+}  // namespace physics
 #endif  // PHYSICS_SYSTEM_H

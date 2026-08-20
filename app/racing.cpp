@@ -1,7 +1,7 @@
 #include <quill/LogMacros.h>
 
-#include "game-engine/game.h"
 #include "logging_system.h"
+#include "racing_game/game.h"
 
 int main(int argc, char* argv[]) {
   // todo: add config
@@ -9,7 +9,7 @@ int main(int argc, char* argv[]) {
 
   LOG_INFO(logger, "app launched...");
 
-  auto game_init = engine::game::create("racing2d");
+  auto game_init = racing_game::game::create("racing2d");
   if (!game_init) {
     LOG_CRITICAL(logger, "Failed to initialize game {}", game_init.error());
     return EXIT_FAILURE;

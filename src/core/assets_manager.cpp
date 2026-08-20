@@ -1,12 +1,12 @@
 #define STB_IMAGE_IMPLEMENTATION
+
 #include "assets_manager.h"
 
 #include <stb_image.h>
 
 #include "logging_system.h"
-#include "toml++/toml.hpp"
 
-namespace engine::assets {
+namespace engine {
 void pixels_deleter::operator()(unsigned char* p) const {
   if (p) {
     stbi_image_free(p);
@@ -50,4 +50,4 @@ std::expected<raw_image, error_message> assets_manager::open_image(const std::st
   images_[path] = std::move(asset);
   return img;
 }
-}  // namespace engine::assets
+}  // namespace engine

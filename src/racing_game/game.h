@@ -1,62 +1,53 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "assets_manager.h"
+#include "../core/assets_manager.h"
 #include "car_config.h"
-#include "core/physics_system.h"
 #include "entt/entt.hpp"
 #include "input/input_system.h"
 #include "logging_system.h"
+#include "physics//physics_system.h"
 #include "render/render_system.h"
 
-namespace engine {
+namespace racing_game {
 struct game {
  private:
   static constexpr float DT = 1.0 / 60.0f;
 
-  logger* logger_;
+  engine::logger* logger_;
   entt::registry registry_;
-  assets::assets_manager assets_manager_;
+  engine::assets_manager assets_manager_;
   render::render_system render_system_;
-  core::physics_system physics_system_;
+  physics::physics_system physics_system_;
   input::input_system input_system_;
 
-  core::vehicle::vehicle_control player_input;
+  // TODO: maybe store player ecs index
+  physics::vehicle::vehicle_control player_input_;
 
   game();
 
-  game(assets::assets_manager&& assets_manager, render::render_system&& render_system,
-       core::physics_system&& physics_system, input::input_system&& input_system);
+  game(engine::assets_manager&& assets_manager, render::render_system&& render_system,
+       physics::physics_system&& physics_system, input::input_system&& input_system);
 
-  // CAR METHODS
+  void render_physics_objects() const;
   bool create_car(grid_position grid_position = grid_position::FIRST);
-
   void init_state();
-
-  void render_cars() const;
 
  public:
   static std::expected<game, std::string> create(std::string_view title);
-
   game(const game&) = delete;
-
   game& operator=(const game&) = delete;
-
   game(game&&) = default;
-
   game& operator=(game&&) = default;
 
   // REAL GAME METHODS
   bool running() const;
-
   void render() const;
-
   void read_input();
-
   void update();
 
   // todo: toggle initialized and not initialized state and add logging on game close
   ~game() = default;
 };
-}  // namespace engine
+}  // namespace racing_game
 #endif  // GAME_H

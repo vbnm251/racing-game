@@ -3,7 +3,7 @@
 
 #include "basic_types.h"
 
-namespace core {
+namespace physics {
 struct physic_object {
   float weight;
   float angular_speed;
@@ -38,5 +38,5 @@ void apply_angular_impulse(physic_object& obj, float angular_impulse, float mome
 
 void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::vec2 point,
                             engine::position pos, float moment_of_inertia);
-}  // namespace core
+}  // namespace physics
 #endif  // PHYSIC_OBJECT_H

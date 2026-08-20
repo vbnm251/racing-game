@@ -5,7 +5,7 @@
 #include <string>
 
 #include "basic_types.h"
-#include "core/vehicle.h"
+#include "physics/vehicle.h"
 
 namespace config {
 
@@ -14,7 +14,7 @@ static constexpr float METERS_PIXELS_FACTOR = 40.0f;
 struct car_physics_config {
   float car_weight;
   engine::rectangle car_size;
-  core::vehicle::vehicle_params vehicle_params;
+  physics::vehicle::vehicle_params vehicle_params;
 };
 
 struct car_sprite_config {

@@ -2,7 +2,7 @@
 #define RACING_VELOCITY_H
 #include "physic_object.h"
 
-namespace core::vehicle {
+namespace physics::vehicle {
 
 struct vehicle_speed_params {
   float acceleration_force;
@@ -37,6 +37,6 @@ void brake(physic_object& obj, float braking_force, float dt);
 
 void accelerate(physic_object& obj, float acceleration_force, float dt);
 
-}  // namespace core::vehicle
+}  // namespace physics::vehicle
 
 #endif  // RACING_VELOCITY_H
