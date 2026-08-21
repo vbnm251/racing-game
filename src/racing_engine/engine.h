@@ -1,0 +1,71 @@
+#ifndef RACING_ENGINE_H
+#define RACING_ENGINE_H
+#include <entt/entity/registry.hpp>
+#include <expected>
+
+#include "core/assets_manager.h"
+#include "core/camera.h"
+#include "input/input_system.h"
+#include "logging_system.h"
+#include "physics/physics_system.h"
+#include "render/render_system.h"
+
+namespace racing_engine {
+
+struct engine_config {
+  std::string title;
+  int width = 1920;
+  int height = 1080;
+  std::string assets_path = "assets/";
+};
+
+class racing_engine {
+ public:
+  static std::expected<racing_engine, std::string> create(engine_config config);
+
+  racing_engine(const racing_engine&) = delete;
+  racing_engine& operator=(const racing_engine&) = delete;
+  racing_engine(racing_engine&&) = default;
+  racing_engine& operator=(racing_engine&&) = default;
+  ~racing_engine() = default;
+
+  // subsystem access
+  const input::input_system& input() const;
+  input::input_system& input();
+
+  const render::render_system& renderer() const;
+  render::render_system& renderer();
+
+  const physics::physics_system& physics() const;
+  physics::physics_system& physics();
+
+  engine::assets_manager& assets();
+
+  entt::registry& registry();
+
+  // frame management
+  bool running() const;
+  void begin_frame();
+  void end_frame() const;
+
+  // engine constants
+  static float dt();
+
+ private:
+  static constexpr float DT = 1.0f / 60.0f;
+
+  engine::logger* logger_;
+  entt::registry registry_;
+  engine::assets_manager assets_manager_;
+  render::render_system render_system_;
+  physics::physics_system physics_system_;
+  input::input_system input_system_;
+  engine::camera camera_;
+
+  racing_engine(engine::assets_manager&& assets_manager, render::render_system&& render_system,
+                physics::physics_system&& physics_system, input::input_system&& input_system);
+};
+
+}  // namespace racing_engine
+
+#endif  // RACING_ENGINE_H

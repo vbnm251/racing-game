@@ -103,6 +103,7 @@ class track {
 
  private:
   // need to unpack texture_info and rectangle from config and store that some way
+  // store grid info
 };
 }  // namespace racing_game
 
