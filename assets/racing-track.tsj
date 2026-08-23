@@ -23,7 +23,8 @@
          "id":1,
          "image":"track_assets\/barrierWall.png",
          "imageheight":64,
-         "imagewidth":512
+         "imagewidth":512,
+         "type":"curb"
         }, 
         {
          "id":2,
@@ -54,13 +55,15 @@
          "id":6,
          "image":"track_assets\/fenceCurved.png",
          "imageheight":168,
-         "imagewidth":512
+         "imagewidth":512,
+         "type":"barrier"
         }, 
         {
          "id":7,
          "image":"track_assets\/fenceStraight.png",
          "imageheight":24,
-         "imagewidth":512
+         "imagewidth":512,
+         "type":"barrier"
         }, 
         {
          "id":8,
