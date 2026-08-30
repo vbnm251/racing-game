@@ -1,4 +1,4 @@
-#include "track.h"
+#include "track_config.h"
 
 #define JSON_NOEXCEPTION
 #include <nlohmann/json.hpp>
@@ -20,20 +20,6 @@ surface_type parse_surface_type(const std::string& type_str) {
   return surface_type::decoration;
 }
 
-surface_type classify_by_image_name(const std::string& image_path) {
-  auto last_slash = image_path.find_last_of("/\\");
-  std::string filename =
-      (last_slash != std::string::npos) ? image_path.substr(last_slash + 1) : image_path;
-
-  if (filename.starts_with("road")) return surface_type::track;
-
-  if (filename.starts_with("barrier") || filename.find("Wall") != std::string::npos)
-    return surface_type::barrier;
-
-  if (filename.starts_with("grass")) return surface_type::grass;
-
-  return surface_type::decoration;
-}
 }  // namespace
 
 std::expected<tileset_config, engine::error_message> tileset_config::load(
@@ -63,11 +49,10 @@ std::expected<tileset_config, engine::error_message> tileset_config::load(
     td.width = tile_json.value("imagewidth", 0);
     td.height = tile_json.value("imageheight", 0);
 
-    if (tile_json.contains("type") && tile_json["type"].is_string()) {
-      td.surface = parse_surface_type(tile_json["type"].get_ref<const std::string&>());
-    } else {
-      td.surface = classify_by_image_name(td.image_path);
-    }
+    td.surface = tile_json.contains("type") && tile_json["type"].is_string()
+                     ? parse_surface_type(tile_json["type"].get_ref<const std::string&>())
+                     : DEFAULT_SURFACE;
+
 
     LOG_TRACE_L3(logger, "tileset tile id={} image={} surface={}", td.id, td.image_path,
                  static_cast<int>(td.surface));

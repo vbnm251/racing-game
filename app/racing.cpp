@@ -1,7 +1,6 @@
 #include <quill/LogMacros.h>
 
 #include "logging_system.h"
-#include "racing_engine/engine.h"
 #include "racing_game/game.h"
 
 int main(int argc, char* argv[]) {
@@ -10,23 +9,15 @@ int main(int argc, char* argv[]) {
 
   LOG_INFO(logger, "app launched...");
 
-  auto engine_init = racing_engine::racing_engine::create({.title = "racing2d"});
-  if (!engine_init) {
-    LOG_CRITICAL(logger, "Failed to initialize engine {}", engine_init.error());
+  auto game_init = racing_game::game::create("racing2d");
+  if (!game_init) {
+    LOG_CRITICAL(logger, "Failed to initialize game: {}", game_init.error());
     return EXIT_FAILURE;
   }
-  LOG_INFO(logger, "engine initialized");
+  LOG_INFO(logger, "game initialized");
 
-  auto engine = std::move(engine_init.value());
-  auto game = racing_game::game(engine);
-
-  while (engine.running()) {
-    engine.begin_frame();
-    game.read_input();
-    game.update();
-    game.render();
-    engine.end_frame();
-  }
+  auto game = std::move(game_init.value());
+  game.run();
 
   return 0;
 }

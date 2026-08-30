@@ -50,7 +50,7 @@ physics::physics_system& racing_engine::physics() { return physics_system_; }
 
 engine::assets_manager& racing_engine::assets() { return assets_manager_; }
 
-entt::registry& racing_engine::registry() { return registry_; }
+entt::registry& racing_engine::registry()  { return registry_; }
 
 bool racing_engine::running() const { return !input_system_.quit_requested(); }
 

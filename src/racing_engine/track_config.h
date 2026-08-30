@@ -19,6 +19,8 @@ enum class surface_type : std::uint8_t {
   decoration,
 };
 
+inline constexpr auto DEFAULT_SURFACE = surface_type::decoration;
+
 inline constexpr std::uint32_t FLIPPED_HORIZONTALLY = 0x80000000u;
 inline constexpr std::uint32_t FLIPPED_VERTICALLY = 0x40000000u;
 inline constexpr std::uint32_t FLIPPED_DIAGONALLY = 0x20000000u;
@@ -96,15 +98,5 @@ inline std::uint32_t strip_flags(std::uint32_t raw_gid) { return raw_gid & ~GID_
 
 }  // namespace config
 
-namespace racing_game {
-class track {
- public:
-  track(config::track_config track, config::tileset_config tileset);
-
- private:
-  // need to unpack texture_info and rectangle from config and store that some way
-  // store grid info
-};
-}  // namespace racing_game
 
 #endif  // RACING_TRACK_CONFIG_H
