@@ -49,7 +49,10 @@ void game::read_input() {
                    .drift_active = input.key_pressed(input::key::SPACE)};
 }
 
-void game::update() { engine_.physics().update_objects({player_input_}, engine_.dt()); }
+void game::update() {
+  engine_.update_vehicles({player_input_}, {vehicle_speed_params_[0]});
+  engine_.physics().step(engine_.dt());
+}
 
 void game::init_state() { create_car(grid_position::FIRST); }
 
@@ -93,9 +96,10 @@ bool game::create_car(grid_position grid_position) {
   }
 
   auto id = engine_.registry().create();
-  const auto core_id = engine_.physics().create_vehicle(
-      static_cast<std::size_t>(id), {200.0f, 200.0f, 90.0f}, physics.car_size,
-      {physics.car_weight, 0.0f, 0.0f, 0.f}, car_config->physics.vehicle_params);
+  const auto core_id = engine_.physics().create_dynamic_physic_object(
+      {200.0f, 200.0f, 90.0f}, physics.car_size, {physics.car_weight, 0.0f, 0.0f, 0.f},
+      car_config->physics.vehicle_params.damping_params);
+  vehicle_speed_params_.push_back(car_config->physics.vehicle_params.force_params);
 
   LOG_TRACE_L3(logger_, "default car is {}", sprite_config.default_car);
   engine::vec4 car_offset = car_config->get_car_offset(sprite_config.default_car,

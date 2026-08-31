@@ -8,6 +8,7 @@
 #include "input/input_system.h"
 #include "logging_system.h"
 #include "physics/physics_system.h"
+#include "physics/vehicle.h"
 #include "render/render_system.h"
 
 namespace racing_engine {
@@ -17,6 +18,13 @@ struct engine_config {
   int width = 1920;
   int height = 1080;
   std::string assets_path = "assets/";
+};
+
+struct vehicle_control {
+  float acceleration = 0.0f;  // from 0 to 1
+  float brake = 0.0f;
+  float steering = 0.0f;  // from -1 to 1
+  bool drift_active = false;
 };
 
 class racing_engine {
@@ -40,7 +48,6 @@ class racing_engine {
   physics::physics_system& physics();
 
   engine::assets_manager& assets();
-
   entt::registry& registry();
 
   // frame management
@@ -50,6 +57,10 @@ class racing_engine {
 
   // engine constants
   static float dt();
+
+  // vehicle management
+  void update_vehicles(const std::vector<vehicle_control>& controls,
+                       const std::vector<physics::vehicle::vehicle_speed_params>& speed_params);
 
  private:
   static constexpr float DT = 1.0f / 60.0f;

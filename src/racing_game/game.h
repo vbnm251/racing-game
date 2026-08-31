@@ -3,8 +3,8 @@
 
 #include <expected>
 
-#include "racing_engine/car_config.h"
 #include "logging_system.h"
+#include "racing_engine/car_config.h"
 #include "racing_engine/engine.h"
 
 namespace racing_game {
@@ -14,7 +14,8 @@ struct game {
   racing_engine::racing_engine engine_;
 
   // TODO: maybe store player ecs index
-  physics::vehicle::vehicle_control player_input_;
+  std::vector<physics::vehicle::vehicle_speed_params> vehicle_speed_params_;
+  racing_engine::vehicle_control player_input_;
 
   void render_physics_objects();
   bool create_car(grid_position grid_position = grid_position::FIRST);

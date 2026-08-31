@@ -52,7 +52,7 @@ std::expected<car_config, engine::error_message> car_config::load(const std::str
       tbl["physics"]["cornering_stiffness"].value_or<float>(0.0f);
   config.physics.vehicle_params.force_params.grip = tbl["physics"]["grip"].value_or<float>(0.0f);
 
-  config.physics.vehicle_params.drift_grip_factor =
+  config.physics.vehicle_params.force_params.drift_grip_factor =
       tbl["physics"]["drift_grip_factor"].value_or<float>(0.0f);
 
   config.physics.vehicle_params.damping_params.angular_damp =

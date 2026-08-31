@@ -7,68 +7,54 @@ physics_system physics_system::create() { return physics_system{}; }
 
 void physics_system::collide_all_objects() {
   // todo: divide to static and dynamic or use
-  // some data structure
-  for (std::size_t i = 0; i < objects.size(); ++i) {
-    for (std::size_t j = i + 1; j < objects.size(); ++j) {
-      collide(positions[i], objects[i], positions[j], objects[j], COLLISION_ENERGY_LOSS);
-    }
-  }
 }
 
-physic_object_key physics_system::create_vehicle(std::size_t idx, engine::position pos,
-                                               engine::rectangle size, physic_object obj,
-                                               vehicle::vehicle_params params) {
-  assert(objects.size() == positions.size() &&
-         "object, positions and idx must be the "
-         "same size");
+physic_object_key physics_system::create_dynamic_physic_object(
+    engine::position pos, engine::rectangle size, physic_object obj,
+    physics_object_resistance_params params) {
+  dynamic_objects_.objects.push_back(std::move(obj));
+  dynamic_objects_.positions.push_back(std::move(pos));
+  dynamic_objects_.sizes.push_back(std::move(size));
+  dynamic_objects_.resistance_params.push_back(std::move(params));
 
-  objects.push_back(std::move(obj));
-  positions.push_back(std::move(pos));
-  sizes.push_back(std::move(size));
-  vehicle_params.push_back(std::move(params));
+  return dynamic_objects_.objects.size() - 1;
+}
 
-  return objects.size() - 1;
+physic_object& physics_system::get_physic_object(physic_object_key key) {
+  return dynamic_objects_.objects[key];
 }
 
 const physic_object& physics_system::get_physic_object(physic_object_key key) const {
-  assert(key < objects.size() && "PhysicObjectKey out of range");
-  return objects[key];
+  return dynamic_objects_.objects[key];
+}
+engine::position& physics_system::get_position(physic_object_key key) {
+  return dynamic_objects_.positions[key];
 }
 
 const engine::position& physics_system::get_position(physic_object_key key) const {
-  assert(key < objects.size() && "PhysicObjectKey out of range");
-  return positions[key];
+  return dynamic_objects_.positions[key];
+}
+
+engine::rectangle& physics_system::get_rectangle(physic_object_key key) {
+  return dynamic_objects_.sizes[key];
 }
 
 const engine::rectangle& physics_system::get_rectangle(physic_object_key key) const {
-  assert(key < objects.size() && "PhysicObjectKey out of range");
-  return sizes[key];
+  return dynamic_objects_.sizes[key];
 }
 
-void physics_system::update_objects(const std::vector<vehicle::vehicle_control>& controls,
-                                    float dt) {
-  // collide_all_objects();
+std::span<engine::position> physics_system::get_positions() { return {dynamic_objects_.positions}; }
+std::span<engine::rectangle> physics_system::get_rectangles() { return {dynamic_objects_.sizes}; }
+std::span<physic_object> physics_system::get_objects() { return {dynamic_objects_.objects}; }
+std::span<physics_object_resistance_params> physics_system::get_resistances() {
+  return {dynamic_objects_.resistance_params};
+}
 
-  assert(controls.size() == objects.size());
-  for (std::size_t i = 0; i < controls.size(); ++i) {
-    const auto& params = vehicle_params[i];
-
-    resistance(objects[i], params.damping_params, dt);
-
-    vehicle::accelerate(objects[i],
-                        params.force_params.acceleration_force * controls[i].acceleration, dt);
-    vehicle::brake(objects[i], params.force_params.brake_force * controls[i].brake, dt);
-
-    float rear_grip = params.force_params.grip;
-    if (controls[i].drift_active) {
-      rear_grip *= params.drift_grip_factor;
-    }
-
-    vehicle::turn(objects[i], sizes[i], controls[i].steering * params.force_params.max_wheel_angle,
-                  {params.force_params.grip, rear_grip}, params.force_params.cornering_stiffness,
-                  dt);
-
-    update_position(objects[i], positions[i], dt);
+void physics_system::step(float dt) {
+  // TODO: collide everything
+  for (std::size_t i = 0; i < dynamic_objects_.objects.size(); ++i) {
+    resistance(dynamic_objects_.objects[i], dynamic_objects_.resistance_params[i], dt);
+    update_position(dynamic_objects_.objects[i], dynamic_objects_.positions[i], dt);
   }
 }
 }  // namespace physics
