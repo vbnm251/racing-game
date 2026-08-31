@@ -1,6 +1,6 @@
-add_library(core STATIC)
+add_library(utils STATIC)
 
-target_sources(core
+target_sources(utils
         PUBLIC
         "camera.h"
         "assets_manager.h"
@@ -10,6 +10,6 @@ target_sources(core
         "assets_manager.cpp"
 )
 
-target_link_libraries(core
-        PUBLIC basic-types quill
+target_link_libraries(utils
+        PUBLIC core quill
         PRIVATE stb_image EnTT)

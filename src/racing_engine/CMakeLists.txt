@@ -14,6 +14,6 @@ target_sources(racing_engine
 )
 
 target_link_libraries(racing_engine
-        PUBLIC basic-types render physics input_h core EnTT quill
+        PUBLIC core render physics input_h utils EnTT quill
         PRIVATE nlohmann_json::nlohmann_json tomlplusplus_tomlplusplus
 )

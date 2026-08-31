@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "core/grid.h"
+#include "utils/grid.h"
 #include "render/render_system.h"
 #include "track_config.h"
 

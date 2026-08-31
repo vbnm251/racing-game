@@ -12,4 +12,4 @@ target_sources(physics
         "vehicle.cpp"
 )
 
-target_link_libraries(physics PUBLIC eigen basic-types)
+target_link_libraries(physics PUBLIC eigen core)

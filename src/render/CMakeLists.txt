@@ -12,4 +12,4 @@ target_sources(render
         "sdl_handles.cpp"
 )
 
-target_link_libraries(render PUBLIC basic-types SDL3-shared quill)
+target_link_libraries(render PUBLIC core SDL3-shared quill)

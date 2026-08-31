@@ -3,8 +3,8 @@
 #include <entt/entity/registry.hpp>
 #include <expected>
 
-#include "core/assets_manager.h"
-#include "core/camera.h"
+#include "utils/assets_manager.h"
+#include "utils/camera.h"
 #include "input/input_system.h"
 #include "logging_system.h"
 #include "physics/physics_system.h"
