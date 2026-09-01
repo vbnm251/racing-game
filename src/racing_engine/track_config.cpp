@@ -53,7 +53,6 @@ std::expected<tileset_config, engine::error_message> tileset_config::load(
                      ? parse_surface_type(tile_json["type"].get_ref<const std::string&>())
                      : DEFAULT_SURFACE;
 
-
     LOG_TRACE_L3(logger, "tileset tile id={} image={} surface={}", td.id, td.image_path,
                  static_cast<int>(td.surface));
 

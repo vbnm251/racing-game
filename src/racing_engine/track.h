@@ -43,7 +43,7 @@ class track {
   surface_type get_surface_at(float x, float y) const;
 
   // todo: осталось написать
-  void add_layer(const std::vector<tile> &tiles);
+  void add_layer(const std::vector<tile>& tiles);
 
   // dimensions
   int tile_width() const;
