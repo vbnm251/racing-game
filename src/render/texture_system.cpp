@@ -23,6 +23,7 @@ void sdl_surface_deleter::operator()(SDL_Surface* s) const {
   }
 }
 
+// returns render::INVALID_TEXTURE_ID on failure
 texture_id texture_system::load_texture(const renderer& renderer, const engine::raw_image& img) {
   auto* logger = engine::logging_system::get_logger(engine::logging_system::Logger::render);
 

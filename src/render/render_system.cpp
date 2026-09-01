@@ -46,6 +46,7 @@ std::expected<render_system, std::string> render_system::create(render_config co
                        std::move(renderer_init.value()));
 }
 
+// returns render::INVALID_TEXTURE_ID on failure
 texture_id render_system::load_texture(const engine::raw_image& img) {
   return texture_system_.load_texture(renderer_, img);
 }

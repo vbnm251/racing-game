@@ -9,8 +9,8 @@ target_sources(racing_engine
         PRIVATE
         "engine.cpp"
         "car_config.cpp"
-        "track.cpp"
         "track_config.cpp"
+        "track.cpp"
 )
 
 target_link_libraries(racing_engine

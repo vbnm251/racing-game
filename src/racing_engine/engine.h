@@ -3,13 +3,14 @@
 #include <entt/entity/registry.hpp>
 #include <expected>
 
-#include "utils/assets_manager.h"
-#include "utils/camera.h"
 #include "input/input_system.h"
 #include "logging_system.h"
 #include "physics/physics_system.h"
 #include "physics/vehicle.h"
 #include "render/render_system.h"
+#include "track.h"
+#include "utils/assets_manager.h"
+#include "utils/camera.h"
 
 namespace racing_engine {
 
@@ -50,6 +51,8 @@ class racing_engine {
   engine::assets_manager& assets();
   entt::registry& registry();
 
+  const track& current_track() const;
+
   // frame management
   bool running() const;
   void begin_frame();
@@ -62,6 +65,12 @@ class racing_engine {
   void update_vehicles(const std::vector<vehicle_control>& controls,
                        const std::vector<physics::vehicle::vehicle_speed_params>& speed_params);
 
+  // track management
+  bool load_track(const std::string& map_file);
+
+  // track rendering
+  void render_track() const;
+
  private:
   static constexpr float DT = 1.0f / 60.0f;
 
@@ -73,8 +82,15 @@ class racing_engine {
   input::input_system input_system_;
   engine::camera camera_;
 
+  track track_;
+
   racing_engine(engine::assets_manager&& assets_manager, render::render_system&& render_system,
                 physics::physics_system&& physics_system, input::input_system&& input_system);
+
+  // track loading helpers
+  bool load_tileset(const std::string& tileset_path);
+  void load_tile_layers(const config::track_config& cfg);
+  void load_object_layers(const config::track_config& cfg);
 };
 
 }  // namespace racing_engine

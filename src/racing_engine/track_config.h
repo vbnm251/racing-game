@@ -82,21 +82,19 @@ struct track_config {
   // TODO: convenient access methods
 };
 
-struct gid_flags {
-  bool flip_h;
-  bool flip_v;
-  bool flip_d;
-};
+inline bool flip_h(uint8_t gid_flags) { return gid_flags & 0b1; }
 
-inline gid_flags extract_flags(std::uint32_t raw_gid) {
-  return {.flip_h = (raw_gid & FLIPPED_HORIZONTALLY) != 0,
-          .flip_v = (raw_gid & FLIPPED_VERTICALLY) != 0,
-          .flip_d = (raw_gid & FLIPPED_DIAGONALLY) != 0};
+inline bool flip_v(uint8_t gid_flags) { return gid_flags & 0b10; }
+
+inline bool flip_d(uint8_t gid_flags) { return gid_flags & 0b100; }
+
+inline uint8_t extract_flags(std::uint32_t raw_gid) {
+  return (raw_gid & FLIPPED_HORIZONTALLY) | (((raw_gid & FLIPPED_VERTICALLY)) << 1) |
+         (((raw_gid & FLIPPED_DIAGONALLY)) << 2);
 }
 
 inline std::uint32_t strip_flags(std::uint32_t raw_gid) { return raw_gid & ~GID_FLAGS_MASK; }
 
 }  // namespace config
-
 
 #endif  // RACING_TRACK_CONFIG_H
