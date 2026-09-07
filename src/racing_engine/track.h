@@ -64,7 +64,7 @@ class track {
   std::vector<track_tile> tiles_;
 
   // tile grid layers
-  std::vector<core::static_grid<tile>> layers_;
+  std::vector<engine::static_grid<tile>> layers_;
 };
 
 }  // namespace racing_engine

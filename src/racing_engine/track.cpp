@@ -19,7 +19,7 @@ surface_type track::get_surface_at(float x, float y) const {
 
 void track::add_layer(const std::vector<tile>& tiles) {
   layers_.push_back(
-      core::static_grid<tile>(map_width(), map_height(), tile_width(), tile_height()));
+      engine::static_grid<tile>(map_width(), map_height(), tile_width(), tile_height()));
   for (std::size_t i = 0; i < tiles.size(); ++i) {
     layers_.back().get_cell(i) = tiles[i];
   }

@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace core {
+namespace engine {
 template <typename T>
 class static_grid {
  public:
@@ -82,6 +82,6 @@ class dynamic_grid {
 
   std::unordered_map<key, T> data_;
 };
-}  // namespace core
+}  // namespace engine
 
 #endif  // RACING_GRID_H
