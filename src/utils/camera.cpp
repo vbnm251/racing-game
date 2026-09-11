@@ -7,97 +7,67 @@
 namespace engine {
 
 camera::camera(float screen_width, float screen_height)
-    : screen_width_(screen_width), screen_height_(screen_height) {}
+    : screen_{.w = screen_width, .h = screen_height}, transform_(eigen::Affine2f::Identity()) {}
 
-void camera::shift(vec2 shift_vec) { position_ += shift_vec; }
-
-void camera::rotate(float angle) { rotation_ += angle; }
-
-vec2 camera::get_world_coordinates(vec2 camera_pos) const {
-  vec2 centered = {camera_pos.x() - screen_width_ / 2.0f, camera_pos.y() - screen_height_ / 2.0f};
-
-  centered /= zoom_;
-
-  const float rad = rotation_ * (static_cast<float>(std::numbers::pi) / 180.0f);
-  const float cos_a = std::cos(rad);
-  const float sin_a = std::sin(rad);
-  vec2 rotated = {centered.x() * cos_a + centered.y() * sin_a,
-                  -centered.x() * sin_a + centered.y() * cos_a};
-
-  return rotated + position_;
+void camera::shift(vec2 shift_vec) {
+  transform_.translate(shift_vec);
+  inverse_correct_ = false;
 }
 
-vec2 camera::get_camera_coordinates(vec2 world_pos) const {
-  vec2 relative = world_pos - position_;
-
-  const float rad = rotation_ * (static_cast<float>(std::numbers::pi) / 180.0f);
-  const float cos_a = std::cos(rad);
-  const float sin_a = std::sin(rad);
-  vec2 rotated = {relative.x() * cos_a - relative.y() * sin_a,
-                  relative.x() * sin_a + relative.y() * cos_a};
-
-  rotated *= zoom_;
-
-  return {rotated.x() + screen_width_ / 2.0f, rotated.y() + screen_height_ / 2.0f};
+void camera::rotate(float angle) {
+  transform_.rotate(angle);
+  inverse_correct_ = false;
+  rotation_ += angle;
 }
 
-float camera::world_width() const { return screen_width_ / zoom_; }
+void camera::zoom(float factor) { zoom(factor, factor); }
 
-float camera::world_height() const { return screen_height_ / zoom_; }
+void camera::zoom(float x_factor, float y_factor) {
+  const vec2 new_scale{x_factor, y_factor};
 
-bool camera::in_camera_field(vec2 world_pos, rectangle rect) const {
-  const float half_w = world_width() / 2.0f;
-  const float half_h = world_height() / 2.0f;
-
-  const float diagonal = std::sqrt(half_w * half_w + half_h * half_h);
-
-  const float dx = std::abs(world_pos.x() - position_.x());
-  const float dy = std::abs(world_pos.y() - position_.y());
-
-  return dx - rect.w / 2.0f <= diagonal && dy - rect.h / 2.0f <= diagonal;
+  transform_.scale(new_scale);
+  inverse_correct_ = false;
+  scale_ = scale_.cwiseProduct(new_scale);
 }
+vec2 camera::translation() const { return transform_.translation(); }
+float camera::rotation() const { return rotation_; }
+vec2 camera::scale() const { return scale_; }
 
-bool camera::on_screen(vec2 camera_pos, rectangle rect) const {
-  return camera_pos.x() + rect.w / 2.0f >= 0.0f &&
-         camera_pos.x() - rect.w / 2.0f <= screen_width_ &&
-         camera_pos.y() + rect.h / 2.0f >= 0.0f && camera_pos.y() - rect.h / 2.0f <= screen_height_;
-}
-
-float camera::zoom() const { return zoom_; }
-
-void camera::set_zoom(float zoom) { zoom_ = std::max(0.01f, zoom); }
-
-std::pair<position, rectangle> camera::get_bounding_box() const {
-  return {position{position_.x(), position_.y(), rotation_},
-          {.w = world_width(), .h = world_height()}};
-}
-
-vec4 camera::get_parallel_bounding_box() const {
-  const float half_w = world_width() / 2.0f;
-  const float half_h = world_height() / 2.0f;
-
-  const vec2 corners[4] = {
-      {-half_w, -half_h}, {half_w, -half_h}, {half_w, half_h}, {-half_w, half_h}};
-
-  const float rad = rotation_ * (static_cast<float>(std::numbers::pi) / 180.0f);
-  const float cos_a = std::cos(rad);
-  const float sin_a = std::sin(rad);
-
-  float min_x = std::numeric_limits<float>::max();
-  float min_y = std::numeric_limits<float>::max();
-  float max_x = std::numeric_limits<float>::lowest();
-  float max_y = std::numeric_limits<float>::lowest();
-
-  for (const auto& corner : corners) {
-    const float rx = corner.x() * cos_a - corner.y() * sin_a + position_.x();
-    const float ry = corner.x() * sin_a + corner.y() * cos_a + position_.y();
-    min_x = std::min(min_x, rx);
-    min_y = std::min(min_y, ry);
-    max_x = std::max(max_x, rx);
-    max_y = std::max(max_y, ry);
+vec2 camera::screen_coordinates(vec2 world_pos) const { return transform_ * world_pos; }
+vec2 camera::world_coordinates(vec2 screen_pos) const {
+  if (!inverse_correct_) {
+    inverse_transform_ = transform_.inverse();
+    inverse_correct_ = true;
   }
+  return inverse_transform_ * screen_pos;
+}
 
-  return {min_x, min_y, max_x, max_y};
+rectangle camera::screen_sizes() const { return screen_; }
+
+bool camera::on_screen(vec2 world_coordinates) const {
+  return in_camera_field(screen_coordinates(world_coordinates));
+}
+
+engine::rectangle_points camera::screen_bounds() const {
+  const auto screen_bounding_box = points_by_top_bottom_corner(screen_sizes());
+  return transform_ * screen_bounding_box;
+}
+engine::rectangle_points camera::parallel_bounding_box_points() const {
+  const auto screen_bounding_box = screen_bounds();
+
+  const vec2 min_vec = screen_bounds().rowwise().minCoeff();
+  const vec2 max_vec = screen_bounds().rowwise().maxCoeff();
+
+  return rectangle_points{
+    {min_vec.x(), min_vec.y()},
+    {min_vec.x(), max_vec.y()},
+    {max_vec.x(), max_vec.y()},
+    {max_vec.x(), min_vec.y()},
+  };
+}
+
+bool camera::in_camera_field(vec2 screen_coord) const {
+  return screen_coord.x() <= screen_sizes().w && screen_coord.y() <= screen_sizes().h;
 }
 
 }  // namespace engine

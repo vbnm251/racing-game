@@ -18,6 +18,23 @@ struct rectangle {
   float h;
 };
 
+using rectangle_points = Eigen::Matrix<float, 2, 4>;
+
+// points are returned clockwise starting from top bottom corner
+inline rectangle_points points_by_top_bottom_corner(rectangle rect,
+                                                        vec2 corner = {0.0f, 0.0f}) {
+  return rectangle_points{{corner.x(), corner.y()},
+          {corner.x(), corner.y() + rect.h},
+          {corner.x() + rect.w, corner.y() + rect.h},
+          {corner.x() + rect.w, corner.y()}};
+}
+
+// points are returned clockwise starting from top bottom corner
+inline rectangle_points points_by_center(rectangle rect, vec2 center = {0.0f, 0.0f}) {
+  return points_by_top_bottom_corner(rect,
+                                         {center.x() - rect.w * 0.5f, center.y() - rect.h * 0.5f});
+}
+
 struct raw_image {
   int width, height;
   unsigned char* pixels;
