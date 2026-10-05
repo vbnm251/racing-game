@@ -1,6 +1,6 @@
 add_executable(core-tests)
 
-target_sources(core-tests PRIVATE grid_tests.cpp)
+target_sources(core-tests PRIVATE grid_tests.cpp camera_tests.cpp)
 
 target_link_libraries(core-tests PRIVATE utils GTest::gtest_main)
 

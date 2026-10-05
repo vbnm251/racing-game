@@ -55,8 +55,8 @@ engine::rectangle_points camera::screen_bounds() const {
 engine::rectangle_points camera::parallel_bounding_box_points() const {
   const auto screen_bounding_box = screen_bounds();
 
-  const vec2 min_vec = screen_bounds().rowwise().minCoeff();
-  const vec2 max_vec = screen_bounds().rowwise().maxCoeff();
+  const vec2 min_vec = screen_bounding_box.rowwise().minCoeff();
+  const vec2 max_vec = screen_bounding_box.rowwise().maxCoeff();
 
   return rectangle_points{
     {min_vec.x(), min_vec.y()},
