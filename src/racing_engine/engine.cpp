@@ -11,12 +11,13 @@ namespace racing_engine {
 racing_engine::racing_engine(engine::assets_manager&& assets_manager,
                              render::render_system&& render_system,
                              physics::physics_system&& physics_system,
-                             input::input_system&& input_system)
+                             input::input_system&& input_system, engine::camera&& camera)
     : logger_(engine::logging_system::get_logger(engine::logging_system::Logger::game)),
       assets_manager_(std::move(assets_manager)),
       render_system_(std::move(render_system)),
       physics_system_(std::move(physics_system)),
-      input_system_(std::move(input_system)) {}
+      input_system_(std::move(input_system)),
+      camera_(std::move(camera)) {}
 
 // --- engine creation ---
 
@@ -38,10 +39,12 @@ std::expected<racing_engine, std::string> racing_engine::create(engine_config co
 
   auto input_system_init = input::input_system::create();
 
+  auto camera = engine::camera::create(config.width, config.height);
+
   LOG_DEBUG(logger, "all engine systems initialized");
 
   return racing_engine(std::move(assets_system_init), std::move(render_system_init.value()),
-                       std::move(physics_system_init), std::move(input_system_init));
+                       std::move(physics_system_init), std::move(input_system_init), std::move(camera));
 }
 
 // --- vehicle management ---

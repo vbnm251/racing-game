@@ -9,6 +9,10 @@ namespace engine {
 camera::camera(float screen_width, float screen_height)
     : screen_{.w = screen_width, .h = screen_height}, transform_(eigen::Affine2f::Identity()) {}
 
+camera camera::create(float screen_width, float screen_height) {
+  return camera(screen_width, screen_height);
+}
+
 void camera::shift(vec2 shift_vec) {
   transform_.translate(shift_vec);
   inverse_correct_ = false;

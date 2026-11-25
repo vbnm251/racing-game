@@ -18,6 +18,8 @@ class camera {
   camera& operator=(camera&&) = default;
   ~camera() = default;
 
+  static camera create(float screen_width, float screen_height);
+
   void shift(vec2 shift_vec);
   void rotate(float angle);
   void zoom(float factor);
