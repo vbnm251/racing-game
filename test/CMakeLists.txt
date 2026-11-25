@@ -1,15 +1,16 @@
-add_executable(core-tests)
+add_executable(game-tests)
 
-target_sources(core-tests PRIVATE grid_tests.cpp camera_tests.cpp)
+target_sources(game-tests PRIVATE grid_tests.cpp camera_tests.cpp track_tests.cpp)
 
-target_link_libraries(core-tests PRIVATE utils GTest::gtest_main)
+target_link_libraries(game-tests PRIVATE utils track_data GTest::gtest_main)
+target_compile_definitions(game-tests PRIVATE RACING_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets/")
 
 if(MSVC)
-    target_compile_options(core-tests PRIVATE /EHsc)
-    target_compile_definitions(core-tests PRIVATE _HAS_EXCEPTIONS=1)
+    target_compile_options(game-tests PRIVATE /EHsc)
+    target_compile_definitions(game-tests PRIVATE _HAS_EXCEPTIONS=1)
 else()
-    target_compile_options(core-tests PRIVATE -fexceptions)
+    target_compile_options(game-tests PRIVATE -fexceptions)
 endif()
 
 include(GoogleTest)
-gtest_discover_tests(core-tests)
+gtest_discover_tests(game-tests)

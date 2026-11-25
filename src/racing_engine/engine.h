@@ -85,7 +85,7 @@ class racing_engine {
   track track_;
 
   racing_engine(engine::assets_manager&& assets_manager, render::render_system&& render_system,
-                physics::physics_system&& physics_system, input::input_system&& input_system);
+                physics::physics_system&& physics_system, input::input_system&& input_system, engine::camera&& camera);
 
   // track loading helpers
   bool load_tileset(const std::string& tileset_path);

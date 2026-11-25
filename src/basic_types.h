@@ -2,6 +2,7 @@
 #define BASIC_TYPES_H
 
 #include <Eigen/Core>
+#include <string>
 
 namespace engine {
 using vec2 = Eigen::Vector2f;
@@ -20,19 +21,20 @@ struct rectangle {
 
 using rectangle_points = Eigen::Matrix<float, 2, 4>;
 
-// points are returned clockwise starting from top bottom corner
-inline rectangle_points points_by_top_bottom_corner(rectangle rect,
-                                                        vec2 corner = {0.0f, 0.0f}) {
-  return rectangle_points{{corner.x(), corner.y()},
-          {corner.x(), corner.y() + rect.h},
-          {corner.x() + rect.w, corner.y() + rect.h},
-          {corner.x() + rect.w, corner.y()}};
+// columns are ordered top left, bottom left, bottom right, top right
+// screen y increases downwards
+inline rectangle_points points_by_corners(vec2 top_left, vec2 bottom_right) {
+  return rectangle_points{{top_left.x(), top_left.x(), bottom_right.x(), bottom_right.x()},
+                          {top_left.y(), bottom_right.y(), bottom_right.y(), top_left.y()}};
 }
 
-// points are returned clockwise starting from top bottom corner
+inline rectangle_points points_by_top_bottom_corner(rectangle rect, vec2 corner = {0.0f, 0.0f}) {
+  return points_by_corners(corner, corner + vec2{rect.w, rect.h});
+}
+
 inline rectangle_points points_by_center(rectangle rect, vec2 center = {0.0f, 0.0f}) {
-  return points_by_top_bottom_corner(rect,
-                                         {center.x() - rect.w * 0.5f, center.y() - rect.h * 0.5f});
+  const vec2 half_size{rect.w * 0.5f, rect.h * 0.5f};
+  return points_by_corners(center - half_size, center + half_size);
 }
 
 struct raw_image {

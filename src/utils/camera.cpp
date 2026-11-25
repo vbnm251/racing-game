@@ -1,73 +1,94 @@
 #include "camera.h"
 
-#include <algorithm>
+#include <cassert>
 #include <cmath>
-#include <numbers>
 
 namespace engine {
 
 camera::camera(float screen_width, float screen_height)
-    : screen_{.w = screen_width, .h = screen_height}, transform_(eigen::Affine2f::Identity()) {}
-
-void camera::shift(vec2 shift_vec) {
-  transform_.translate(shift_vec);
-  inverse_correct_ = false;
+    : screen_{.w = screen_width, .h = screen_height}, center_(screen_center()) {
+  assert(std::isfinite(screen_width) && screen_width > 0.0f);
+  assert(std::isfinite(screen_height) && screen_height > 0.0f);
 }
 
-void camera::rotate(float angle) {
-  transform_.rotate(angle);
-  inverse_correct_ = false;
-  rotation_ += angle;
+camera camera::create(float screen_width, float screen_height) {
+  return {screen_width, screen_height};
 }
+
+vec2 camera::screen_center() const { return {screen_.w * 0.5f, screen_.h * 0.5f}; }
+
+void camera::set_center(vec2 world_pos) {
+  assert(world_pos.allFinite());
+  center_ = world_pos;
+}
+
+void camera::shift(vec2 delta) { set_center(center_ + delta); }
+
+vec2 camera::center() const { return center_; }
+vec2 camera::translation() const { return center_ - screen_center(); }
+
+void camera::rotate(float rad) {
+  assert(std::isfinite(rad));
+  const float angle = rotation_ + rad;
+  if (std::isfinite(angle)) {
+    rotation_ = angle;
+    update_transforms();
+  }
+}
+
+float camera::rotation() const { return rotation_; }
 
 void camera::zoom(float factor) { zoom(factor, factor); }
 
 void camera::zoom(float x_factor, float y_factor) {
-  const vec2 new_scale{x_factor, y_factor};
+  const vec2 new_scale = scale_.cwiseProduct(vec2{x_factor, y_factor});
+  if (!new_scale.allFinite() || new_scale.minCoeff() <= 0.0f) {
+    return;
+  }
 
-  transform_.scale(new_scale);
-  inverse_correct_ = false;
-  scale_ = scale_.cwiseProduct(new_scale);
+  // all screen corners must map to finite world coordinates at any rotation
+  if (!(new_scale.cwiseInverse() * screen_center().norm()).allFinite()) {
+    return;
+  }
+  scale_ = new_scale;
+  update_transforms();
 }
-vec2 camera::translation() const { return transform_.translation(); }
-float camera::rotation() const { return rotation_; }
+
 vec2 camera::scale() const { return scale_; }
 
-vec2 camera::screen_coordinates(vec2 world_pos) const { return transform_ * world_pos; }
+void camera::update_transforms() {
+  const Eigen::Matrix2f rotation = Eigen::Rotation2Df(-rotation_).toRotationMatrix();
+  world_to_screen_ = rotation * scale_.asDiagonal();
+  screen_to_world_ = scale_.cwiseInverse().asDiagonal() * rotation.transpose();
+}
+
+vec2 camera::screen_coordinates(vec2 world_pos) const {
+  return screen_center() + world_to_screen_ * (world_pos - center_);
+}
+
 vec2 camera::world_coordinates(vec2 screen_pos) const {
-  if (!inverse_correct_) {
-    inverse_transform_ = transform_.inverse();
-    inverse_correct_ = true;
-  }
-  return inverse_transform_ * screen_pos;
+  return center_ + screen_to_world_ * (screen_pos - screen_center());
 }
 
 rectangle camera::screen_sizes() const { return screen_; }
 
-bool camera::on_screen(vec2 world_coordinates) const {
-  return in_camera_field(screen_coordinates(world_coordinates));
+bool camera::on_screen(vec2 world_pos) const {
+  const vec2 point = screen_coordinates(world_pos);
+  return point.x() >= 0.0f && point.x() < screen_.w && point.y() >= 0.0f && point.y() < screen_.h;
 }
 
-engine::rectangle_points camera::screen_bounds() const {
-  const auto screen_bounding_box = points_by_top_bottom_corner(screen_sizes());
-  return transform_ * screen_bounding_box;
-}
-engine::rectangle_points camera::parallel_bounding_box_points() const {
-  const auto screen_bounding_box = screen_bounds();
-
-  const vec2 min_vec = screen_bounding_box.rowwise().minCoeff();
-  const vec2 max_vec = screen_bounding_box.rowwise().maxCoeff();
-
-  return rectangle_points{
-    {min_vec.x(), min_vec.y()},
-    {min_vec.x(), max_vec.y()},
-    {max_vec.x(), max_vec.y()},
-    {max_vec.x(), min_vec.y()},
-  };
+rectangle_points camera::screen_bounds() const {
+  return (screen_to_world_ * points_by_center(screen_)).colwise() + center_;
 }
 
-bool camera::in_camera_field(vec2 screen_coord) const {
-  return screen_coord.x() <= screen_sizes().w && screen_coord.y() <= screen_sizes().h;
+Eigen::AlignedBox2f camera::world_aabb() const {
+  const rectangle_points corners = screen_bounds();
+  return {corners.rowwise().minCoeff(), corners.rowwise().maxCoeff()};
+}
+
+rectangle_points camera::parallel_bounding_box_points() const {
+  const auto bounds = world_aabb();
+  return points_by_corners(bounds.min(), bounds.max());
 }
 
 }  // namespace engine
