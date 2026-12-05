@@ -9,5 +9,5 @@ target_sources(input_h
 )
 
 target_link_libraries(input_h
-        PUBLIC basic-types quill
+        PUBLIC core quill
         PRIVATE SDL3-shared)
