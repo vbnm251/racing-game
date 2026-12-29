@@ -2,6 +2,8 @@
 
 #include "utils/grid.h"
 
+// TODO: add strong grid tests
+
 TEST(StaticGrid, Construction) {
   engine::static_grid<int> grid(4, 4, 1.0f, 1.0f);
 

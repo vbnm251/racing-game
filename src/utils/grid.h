@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <cstdint>
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
@@ -37,6 +38,7 @@ class static_grid {
 
   T& get_cell(float x, float y) { return get_cell(index(x, y)); }
   const T& get_cell_c(float x, float y) const { return get_cell(index(x, y)); }
+  const T& get_cell(float x, float y) const { return get_cell_c(x, y); }
 
  private:
   float origin_x_, origin_y_;
@@ -46,10 +48,11 @@ class static_grid {
 
   // finds data_ index of point (x, y)
   std::size_t index(float x, float y) const {
-    int32_t i = std::floor((x - origin_x_) / cell_width_);
-    int32_t j = std::floor((y - origin_y_) / cell_height_);
-    assert(i >= 0 && j >= 0);
-    return i * cols() + j;
+    const auto col = std::floor((x - origin_x_) / cell_width_);
+    const auto row = std::floor((y - origin_y_) / cell_height_);
+    assert(col >= 0.0f && col < static_cast<float>(cols_));
+    assert(row >= 0.0f && row < static_cast<float>(rows_));
+    return static_cast<std::size_t>(row) * cols_ + static_cast<std::size_t>(col);
   }
 };
 
