@@ -61,17 +61,7 @@ void racing_engine::update_vehicles(
   const auto sizes = physics_system_.get_rectangles();
 
   for (std::size_t i = 0; i < controls.size(); ++i) {
-    physics::vehicle::accelerate(
-        obj[i], speed_params[i].acceleration_force * controls[i].acceleration, dt());
-    physics::vehicle::brake(obj[i], speed_params[i].brake_force * controls[i].brake, dt());
-    physics::vehicle::turn(
-        obj[i], sizes[i], speed_params[i].max_wheel_angle * controls[i].steering,
-        {
-            .front_grip = speed_params[i].grip,
-            .rear_grip = speed_params[i].grip *
-                         (controls[i].drift_active ? speed_params[i].drift_grip_factor : 1.0f),
-        },
-        speed_params[i].cornering_stiffness, dt());
+    physics::vehicle::apply_control(obj[i], sizes[i], controls[i], speed_params[i], dt());
   }
 }
 
@@ -139,7 +129,7 @@ void racing_engine::render_world_rectangle(engine::position pos, engine::rectang
                                            const render::texture_info& texture) const {
   const auto center = camera_.screen_coordinates(pos.head<2>());
   const auto scale = camera_.scale();
-  const float angle = pos.z() - camera_.rotation_degrees();
+  const float angle = pos.z() - camera_.rotation();
   render_system_.render_rectangle({center.x(), center.y(), angle},
                                   {.w = size.w * scale.x(), .h = size.h * scale.y()}, texture);
 }

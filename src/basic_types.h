@@ -10,6 +10,7 @@ using vec3 = Eigen::Vector3f;
 using vec4 = Eigen::Vector4f;
 
 using raw_coordinates = vec2;
+// x and y in meters, z in radians clockwise from the positive x axis
 using position = vec3;
 
 using error_message = std::string;

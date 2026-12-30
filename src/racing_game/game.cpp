@@ -3,6 +3,8 @@
 #include <quill/Frontend.h>
 #include <quill/LogMacros.h>
 
+#include <numbers>
+
 #include "input/keycodes.h"
 #include "racing_engine/units.h"
 
@@ -107,9 +109,9 @@ bool game::create_car(grid_position grid_position) {
   }
 
   auto id = engine_.registry().create();
-  // todo: read starting positions from the map (angle in degrees??)
+  // todo: read starting positions from the map
   const engine::position start{engine::pixels_to_meters(3413), engine::pixels_to_meters(8348),
-                               -90.0f};
+                               -std::numbers::pi_v<float> * 0.5f};
   const auto core_id = engine_.physics().create_dynamic_physic_object(
       start, physics.car_size, {.weight = physics.car_weight},
       car_config->physics.vehicle_params.damping_params);

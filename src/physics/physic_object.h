@@ -6,17 +6,17 @@
 namespace physics {
 struct physic_object {
   float weight;
-  float angular_speed;
-  float forward_speed;
-  float normal_speed;
+  float angular_speed;  // rad/s
+  float forward_speed;  // m/s along the body
+  float normal_speed;   // m/s to the right of the body
 };
 
 struct physics_object_resistance_params {
-  float angular_damp;
-  float forward_damp;
+  float angular_damp;  // exponential decay rate in 1/s
+  float forward_damp;  // deceleration in m/s^2
 };
 
-void update_position(const physic_object& physic_object, engine::position& pos, float dt);
+void update_position(physic_object& obj, engine::position& pos, float dt);
 
 void resistance(physic_object& physic_object, physics_object_resistance_params resistance_params,
                 float dt);
@@ -36,6 +36,7 @@ void apply_normal_impulse(physic_object& obj, float impulse);
 
 void apply_angular_impulse(physic_object& obj, float angular_impulse, float moment_of_inertia);
 
+// both impulse and point are in world coordinates
 void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::vec2 point,
                             engine::position pos, float moment_of_inertia);
 }  // namespace physics

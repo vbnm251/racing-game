@@ -24,7 +24,7 @@ struct car_sprite_config {
 
 struct car_config {
   std::string default_car_texture;
-  float default_texture_rotation;
+  float default_texture_rotation;  // radians
   car_sprite_config sprite_config;
   car_physics_config physics;
 

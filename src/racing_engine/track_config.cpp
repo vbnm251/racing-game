@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 
 #include "logging_system.h"
+#include "units.h"
 
 using json = nlohmann::json;
 
@@ -138,7 +139,7 @@ std::expected<track_config, engine::error_message> track_config::load(const std:
           obj.y = obj_json.value("y", 0.0f);
           obj.width = obj_json.value("width", 0.0f);
           obj.height = obj_json.value("height", 0.0f);
-          obj.rotation = obj_json.value("rotation", 0.0f);
+          obj.rotation = engine::degrees_to_radians(obj_json.value("rotation", 0.0f));
           obj.name = obj_json.value("name", "");
 
           obj_layer.objects.push_back(std::move(obj));

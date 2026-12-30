@@ -21,12 +21,7 @@ struct engine_config {
   std::string assets_path = "assets/";
 };
 
-struct vehicle_control {
-  float acceleration = 0.0f;  // from 0 to 1
-  float brake = 0.0f;
-  float steering = 0.0f;  // from -1 to 1
-  bool drift_active = false;
-};
+using vehicle_control = physics::vehicle::vehicle_control;
 
 class racing_engine {
  public:
@@ -70,7 +65,7 @@ class racing_engine {
   bool load_track(const std::string& map_file);
 
   // positions and sizes are in meters
-  // sprite angles are in degrees
+  // sprite angles are in radians
   void render_world_rectangle(engine::position pos, engine::rectangle size,
                               const render::texture_info& texture) const;
   void render_track() const;

@@ -12,7 +12,7 @@ inline constexpr auto INVALID_TEXTURE_ID = std::numeric_limits<texture_id>::max(
 
 struct texture_info {
   texture_id source = INVALID_TEXTURE_ID;
-  float texture_rotation = 0.0f;
+  float texture_rotation = 0.0f;  // radians
   engine::vec4 offset = engine::vec4::Zero();
 };
 }  // namespace render

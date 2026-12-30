@@ -1,6 +1,6 @@
 # common config for all cars
 default_car_texture = "ferrai.png"
-default_texture_rotation = -90
+default_texture_rotation = -1.5707963267948966  # radians
 
 # config for player car
 [sprites]
@@ -14,9 +14,9 @@ car_weight = 1200.0
 car_size = [2, 4.5]
 acceleration_force = 9500.0
 brake_force = 14000.0
-max_wheel_angle = 0.5
-cornering_stiffness = 100000.0
-grip = 1.0
-drift_grip_factor = 0.1
-angular_damp = 4.0
+max_wheel_angle = 0.35  # radians
+cornering_stiffness = 100000.0  # N/rad per axle
+grip = 1.1
+drift_grip_factor = 0.5
+angular_damp = 2.5  # 1/s
 forward_damp = 1.5

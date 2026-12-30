@@ -1,27 +1,28 @@
 #include "physic_object.h"
 
+#include <Eigen/Geometry>
 #include <cmath>
 
 #include "helpers.h"
 
 namespace physics {
 
-void update_position(const physic_object& physic_object, engine::position& pos, float dt) {
-  const float angle_rad = math::deg_to_rad(pos.z());
-  const float cos_angle = std::cos(angle_rad);
-  const float sin_angle = std::sin(angle_rad);
+void update_position(physic_object& obj, engine::position& pos, float dt) {
+  const engine::vec2 velocity{obj.forward_speed, obj.normal_speed};
+  math::shift(pos, Eigen::Rotation2Df(pos.z()) * velocity * dt);
 
-  const engine::vec2 shift_vec = {
-      (physic_object.forward_speed * cos_angle - physic_object.normal_speed * sin_angle) * dt,
-      (physic_object.forward_speed * sin_angle + physic_object.normal_speed * cos_angle) * dt};
+  const float delta = obj.angular_speed * dt;
+  math::rotate(pos, delta);
 
-  math::shift(pos, shift_vec);
-  math::rotate(pos, physic_object.angular_speed * dt);
+  // express the same world velocity in the rotated body frame
+  const engine::vec2 local = Eigen::Rotation2Df(-delta) * velocity;
+  obj.forward_speed = local.x();
+  obj.normal_speed = local.y();
 }
 
 void resistance(physic_object& obj, physics_object_resistance_params params, float dt) {
   obj.forward_speed = math::subtract(obj.forward_speed, params.forward_damp * dt);
-  obj.angular_speed = math::subtract(obj.angular_speed, params.angular_damp * dt);
+  obj.angular_speed *= std::exp(-params.angular_damp * dt);
 }
 
 void collide(engine::position& first_pos, physic_object& first, engine::position& second_pos,
@@ -62,15 +63,9 @@ void apply_impulse_at_point(physic_object& obj, engine::vec2 impulse, engine::ve
   float angular_impulse = r.x() * impulse.y() - r.y() * impulse.x();
   apply_angular_impulse(obj, angular_impulse, moment_of_inertia);
 
-  float angle_rad = math::deg_to_rad(pos.z());
-  float cos_angle = std::cos(angle_rad);
-  float sin_angle = std::sin(angle_rad);
-
-  float forward_impulse = impulse.x() * cos_angle + impulse.y() * sin_angle;
-  float normal_impulse = -impulse.x() * sin_angle + impulse.y() * cos_angle;
-
-  apply_forward_impulse(obj, forward_impulse);
-  apply_normal_impulse(obj, normal_impulse);
+  const engine::vec2 local = Eigen::Rotation2Df(-pos.z()) * impulse;
+  apply_forward_impulse(obj, local.x());
+  apply_normal_impulse(obj, local.y());
 }
 
 }  // namespace physics

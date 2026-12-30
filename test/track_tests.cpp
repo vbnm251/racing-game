@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <iterator>
+#include <numbers>
 #include <string>
 
 #include "logging_system.h"
@@ -126,6 +127,20 @@ TEST(Track, FirstTrackHasContinuousStartAndOrderedLayers) {
       });
   EXPECT_EQ(count, 949u);
   EXPECT_EQ(starts, 2u);
+}
+
+TEST(Track, ConvertsObjectRotationToRadiansOnce) {
+  engine::logging_system::init();
+  const auto map = config::track_config::load(R"({
+    "tilesets": [{"firstgid": 1, "source": "tiles.tsj"}],
+    "layers": [{"type": "objectgroup", "objects": [{"rotation": -90}, {"rotation": 180}]}]
+  })");
+  ASSERT_TRUE(map) << map.error();
+  ASSERT_EQ(map->object_layers.size(), 1u);
+  const auto& objects = map->object_layers.front().objects;
+  ASSERT_EQ(objects.size(), 2u);
+  EXPECT_FLOAT_EQ(objects[0].rotation, -std::numbers::pi_v<float> * 0.5f);
+  EXPECT_FLOAT_EQ(objects[1].rotation, std::numbers::pi_v<float>);
 }
 
 }  // namespace

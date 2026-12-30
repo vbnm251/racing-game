@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "basic_types.h"
+#include "racing_engine/units.h"
 #include "render_types.h"
 
 namespace render {
@@ -90,8 +91,9 @@ void render_system::render_rectangle(engine::position pos, engine::rectangle rec
                          .w = texture_info.offset.z(),
                          .h = texture_info.offset.w()};
 
+  const float angle = engine::radians_to_degrees(pos.z() + texture_info.texture_rotation);
   SDL_RenderTextureRotated(renderer_.get(), texture.get(), use_full_texture ? nullptr : &src, &dest,
-                           pos.z() + texture_info.texture_rotation, nullptr, SDL_FLIP_NONE);
+                           angle, nullptr, SDL_FLIP_NONE);
 }
 
 void render_system::present() const { SDL_RenderPresent(renderer_.get()); }

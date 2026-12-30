@@ -1,8 +1,8 @@
 add_executable(game-tests)
 
-target_sources(game-tests PRIVATE grid_tests.cpp camera_tests.cpp track_tests.cpp)
+target_sources(game-tests PRIVATE grid_tests.cpp camera_tests.cpp track_tests.cpp physics_tests.cpp)
 
-target_link_libraries(game-tests PRIVATE utils track_data GTest::gtest_main)
+target_link_libraries(game-tests PRIVATE utils track_data car_data physics GTest::gtest_main)
 target_compile_definitions(game-tests PRIVATE RACING_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets/")
 
 if(MSVC)

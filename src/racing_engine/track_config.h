@@ -55,7 +55,7 @@ struct map_object {
   std::uint32_t gid;
   float x, y;
   float width, height;
-  float rotation;
+  float rotation;  // radians
   std::string name;
 };
 
