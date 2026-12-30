@@ -4,15 +4,13 @@
 #include <quill/LogMacros.h>
 
 #include "input/keycodes.h"
+#include "racing_engine/units.h"
 
 namespace racing_game {
 
 game::game(racing_engine::racing_engine&& engine)
     : logger_(engine::logging_system::get_logger(engine::logging_system::Logger::game)),
-      engine_(std::move(engine)) {
-  init_state();
-  LOG_INFO(logger_, "game created");
-}
+      engine_(std::move(engine)) {}
 
 std::expected<game, std::string> game::create(std::string_view title) {
   auto* logger = engine::logging_system::get_logger(engine::logging_system::Logger::game);
@@ -25,9 +23,24 @@ std::expected<game, std::string> game::create(std::string_view title) {
     return std::unexpected(engine_init.error());
   }
 
-  LOG_DEBUG(logger, "engine initialized");
+  game result(std::move(*engine_init));
+  if (auto state = result.init_state(); !state) {
+    return std::unexpected(std::move(state).error());
+  }
+  LOG_INFO(logger, "game created");
+  return result;
+}
 
-  return game(std::move(engine_init.value()));
+// todo: center the camera on the player (pass player position and ask track)
+std::expected<void, std::string> game::init_state() {
+  if (!engine_.load_track("first-track.tmj")) {
+    return std::unexpected("failed to load first-track.tmj");
+  }
+  engine_.camera().set_center({engine::pixels_to_meters(3328), engine::pixels_to_meters(8192)});
+  if (!create_car(grid_position::FIRST)) {
+    return std::unexpected("failed to create the player car");
+  }
+  return {};
 }
 
 void game::run() {
@@ -54,20 +67,18 @@ void game::update() {
   engine_.physics().step(engine_.dt());
 }
 
-void game::init_state() { create_car(grid_position::FIRST); }
-
-void game::render() { render_physics_objects(); }
+void game::render() {
+  engine_.render_track();
+  render_physics_objects();
+}
 
 void game::render_physics_objects() {
   const auto cars =
       engine_.registry().view<const physics::physic_object_key, const render::texture_info>();
   for (const auto& [entity, physics_key, texture_info] : cars.each()) {
-    const auto position = engine_.physics().get_position(physics_key);
-    const auto rectangle = engine_.physics().get_rectangle(physics_key);
-
-    // LOG_TRACE_L3(logger_, "car position is {}, car sizes {}", position.x(), rectangle.h);
-    engine_.renderer().render_rectangle(position, engine::meters_to_pixels(rectangle),
-                                        texture_info);
+    const auto& position = engine_.physics().get_position(physics_key);
+    const auto& rectangle = engine_.physics().get_rectangle(physics_key);
+    engine_.render_world_rectangle(position, rectangle, texture_info);
   }
 }
 
@@ -80,7 +91,7 @@ bool game::create_car(grid_position grid_position) {
     return false;
   }
 
-  const auto* car_config = std::move(car_config_init.value());
+  const auto* car_config = car_config_init.value();
   const auto& [default_car_texture, default_texture_rotation, sprite_config, physics] = *car_config;
 
   const auto car_texture = engine_.assets().open_image(sprite_config.texture);
@@ -96,8 +107,11 @@ bool game::create_car(grid_position grid_position) {
   }
 
   auto id = engine_.registry().create();
+  // todo: read starting positions from the map (angle in degrees??)
+  const engine::position start{engine::pixels_to_meters(3413), engine::pixels_to_meters(8348),
+                               -90.0f};
   const auto core_id = engine_.physics().create_dynamic_physic_object(
-      {200.0f, 200.0f, 90.0f}, physics.car_size, {physics.car_weight, 0.0f, 0.0f, 0.f},
+      start, physics.car_size, {.weight = physics.car_weight},
       car_config->physics.vehicle_params.damping_params);
   vehicle_speed_params_.push_back(car_config->physics.vehicle_params.force_params);
 

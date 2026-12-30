@@ -1,18 +1,14 @@
 #ifndef RACING_TEXTURE_MANAGER_H
 #define RACING_TEXTURE_MANAGER_H
 
-#include <limits>
 #include <vector>
 
-#include "basic_types.h"
+#include "render_types.h"
 #include "sdl_handles.h"
 
 namespace render {
 using texture = SDL_Texture;
 using texture_ptr = std::shared_ptr<SDL_Texture>;
-using texture_id = std::uint16_t;
-
-constexpr auto INVALID_TEXTURE_ID = std::numeric_limits<texture_id>::max();
 
 struct texture_deleter {
   void operator()(SDL_Texture* texture) const;

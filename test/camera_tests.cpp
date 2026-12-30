@@ -47,6 +47,7 @@ TEST(Camera, Rotate) {
   cam.rotate(angle);
 
   EXPECT_FLOAT_EQ(cam.rotation(), angle);
+  EXPECT_FLOAT_EQ(cam.rotation_degrees(), 45.0f);
 }
 
 TEST(Camera, RotateAccumulates) {
@@ -58,6 +59,7 @@ TEST(Camera, RotateAccumulates) {
   cam.rotate(a2);
 
   EXPECT_FLOAT_EQ(cam.rotation(), a1 + a2);
+  EXPECT_FLOAT_EQ(cam.rotation_degrees(), 90.0f);
 }
 
 TEST(Camera, UniformZoom) {

@@ -44,6 +44,7 @@ class racing_engine {
 
   const render::render_system& renderer() const;
   render::render_system& renderer();
+  engine::camera& camera() { return camera_; }
 
   const physics::physics_system& physics() const;
   physics::physics_system& physics();
@@ -68,7 +69,10 @@ class racing_engine {
   // track management
   bool load_track(const std::string& map_file);
 
-  // track rendering
+  // positions and sizes are in meters
+  // sprite angles are in degrees
+  void render_world_rectangle(engine::position pos, engine::rectangle size,
+                              const render::texture_info& texture) const;
   void render_track() const;
 
  private:
@@ -85,11 +89,11 @@ class racing_engine {
   track track_;
 
   racing_engine(engine::assets_manager&& assets_manager, render::render_system&& render_system,
-                physics::physics_system&& physics_system, input::input_system&& input_system, engine::camera&& camera);
+                physics::physics_system&& physics_system, input::input_system&& input_system,
+                engine::camera&& camera);
 
   // track loading helpers
   bool load_tileset(const std::string& tileset_path);
-  void load_tile_layers(const config::track_config& cfg);
   void load_object_layers(const config::track_config& cfg);
 };
 

@@ -3,8 +3,8 @@
 #include <quill/Frontend.h>
 #include <quill/LogMacros.h>
 
-#include "car_config.h"
 #include "track_config.h"
+#include "units.h"
 
 namespace racing_engine {
 
@@ -26,8 +26,11 @@ std::expected<racing_engine, std::string> racing_engine::create(engine_config co
 
   LOG_TRACE_L1(logger, "racing_engine::create() called");
 
-  auto render_system_init = render::render_system::create(
-      {.title = std::move(config.title), .width = config.width, .height = config.height});
+  auto render_system_init =
+      render::render_system::create({.title = std::move(config.title),
+                                     .width = config.width,
+                                     .height = config.height,
+                                     .pixels_per_unit = engine::PIXELS_PER_METER});
   if (!render_system_init) {
     LOG_ERROR(logger, "failed to create render system {}", render_system_init.error());
     return std::unexpected(render_system_init.error());
@@ -39,12 +42,14 @@ std::expected<racing_engine, std::string> racing_engine::create(engine_config co
 
   auto input_system_init = input::input_system::create();
 
-  auto camera = engine::camera::create(config.width, config.height);
+  auto camera = engine::camera::create(engine::pixels_to_meters(config.width),
+                                       engine::pixels_to_meters(config.height));
 
   LOG_DEBUG(logger, "all engine systems initialized");
 
   return racing_engine(std::move(assets_system_init), std::move(render_system_init.value()),
-                       std::move(physics_system_init), std::move(input_system_init), std::move(camera));
+                       std::move(physics_system_init), std::move(input_system_init),
+                       std::move(camera));
 }
 
 // --- vehicle management ---
@@ -62,9 +67,9 @@ void racing_engine::update_vehicles(
     physics::vehicle::turn(
         obj[i], sizes[i], speed_params[i].max_wheel_angle * controls[i].steering,
         {
-            speed_params[i].grip,
-            speed_params[i].grip *
-                (controls[i].drift_active ? speed_params[i].drift_grip_factor : 1.0f),
+            .front_grip = speed_params[i].grip,
+            .rear_grip = speed_params[i].grip *
+                         (controls[i].drift_active ? speed_params[i].drift_grip_factor : 1.0f),
         },
         speed_params[i].cornering_stiffness, dt());
   }
@@ -90,7 +95,12 @@ bool racing_engine::load_track(const std::string& map_file) {
     return false;
   }
 
-  load_tile_layers(cfg);
+  for (const auto& layer : cfg.tile_layers) {
+    if (!track_.add_layer(layer, cfg.first_gid)) {
+      LOG_ERROR(logger_, "invalid tile layer '{}' in '{}'", layer.name, map_file);
+      return false;
+    }
+  }
   load_object_layers(cfg);
 
   LOG_INFO(logger_, "track '{}' loaded successfully", map_file);
@@ -110,46 +120,36 @@ bool racing_engine::load_tileset(const std::string& tileset_path) {
     if (!image) {
       LOG_WARNING(logger_, "failed to load tile image '{}', adding placeholder",
                   tile_def.image_path);
-      track_.add_tile(tile_def.surface, render::INVALID_TEXTURE_ID);
+      track_.add_tile(tile_def, render::INVALID_TEXTURE_ID);
       continue;
     }
 
-    // might be invalid but that should be okay
     const auto texture_id = render_system_.load_texture(image.value());
-    track_.add_tile(tile_def.surface, texture_id);
+    track_.add_tile(tile_def, texture_id);
   }
 
   LOG_DEBUG(logger_, "tileset '{}' loaded: {} tiles", tileset.name, tileset.tiles.size());
   return true;
 }
 
-// todo: и все
-void racing_engine::load_tile_layers(const config::track_config& cfg) {
-  for (const auto& layer_def : cfg.tile_layers) {
-    std::vector<tile> tiles;
-    for (const auto& gid : layer_def.data) {
-      if (!gid) {
-        tiles.push_back({.id = 0, .flip_mask = 0});
-        continue;
-      }
-
-      const auto flags = config::extract_flags(gid);
-      const auto raw_id = config::strip_flags(gid);
-
-      tiles.push_back({.id = raw_id, .flip_mask = flags});
-    }
-
-    track_.add_layer(tiles);
-
-    LOG_DEBUG(logger_, "tile layer {} added", layer_def.name);
-  }
-}
-
-// todo:
+// TODO
 void racing_engine::load_object_layers(const config::track_config& cfg) {}
 
-// todo:
-void racing_engine::render_track() const {}
+void racing_engine::render_world_rectangle(engine::position pos, engine::rectangle size,
+                                           const render::texture_info& texture) const {
+  const auto center = camera_.screen_coordinates(pos.head<2>());
+  const auto scale = camera_.scale();
+  const float angle = pos.z() - camera_.rotation_degrees();
+  render_system_.render_rectangle({center.x(), center.y(), angle},
+                                  {.w = size.w * scale.x(), .h = size.h * scale.y()}, texture);
+}
+
+void racing_engine::render_track() const {
+  track_.for_each_tile([this](engine::vec2 center, const track_tile& image, std::uint8_t) {
+    render_world_rectangle({center.x(), center.y(), 0.0f}, image.size,
+                           {.source = image.texture_id});
+  });
+}
 
 const input::input_system& racing_engine::input() const { return input_system_; }
 input::input_system& racing_engine::input() { return input_system_; }
