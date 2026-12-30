@@ -1,13 +1,19 @@
 #ifndef RACING_RENDER_TYPES_H
 #define RACING_RENDER_TYPES_H
 
-#include "texture_system.h"
+#include <cstdint>
+#include <limits>
+
+#include "basic_types.h"
 
 namespace render {
+using texture_id = std::uint16_t;
+inline constexpr auto INVALID_TEXTURE_ID = std::numeric_limits<texture_id>::max();
+
 struct texture_info {
-  texture_id source;
-  float texture_rotation;
-  engine::vec4 offset;
+  texture_id source = INVALID_TEXTURE_ID;
+  float texture_rotation = 0.0f;
+  engine::vec4 offset = engine::vec4::Zero();
 };
 }  // namespace render
 

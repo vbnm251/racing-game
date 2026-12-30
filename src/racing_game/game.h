@@ -17,9 +17,9 @@ struct game {
   std::vector<physics::vehicle::vehicle_speed_params> vehicle_speed_params_;
   racing_engine::vehicle_control player_input_;
 
+  std::expected<void, std::string> init_state();
   void render_physics_objects();
   bool create_car(grid_position grid_position = grid_position::FIRST);
-  void init_state();
 
   explicit game(racing_engine::racing_engine&& engine);
 

@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <numbers>
 
 namespace engine {
 
@@ -37,6 +38,8 @@ void camera::rotate(float rad) {
 }
 
 float camera::rotation() const { return rotation_; }
+
+float camera::rotation_degrees() const { return rotation_ * (180.0f / std::numbers::pi_v<float>); }
 
 void camera::zoom(float factor) { zoom(factor, factor); }
 

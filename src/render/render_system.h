@@ -14,6 +14,7 @@ struct render_config {
   std::string title;
   int width;
   int height;
+  float pixels_per_unit = 1.0f;
 };
 
 struct render_system {
@@ -22,6 +23,7 @@ struct render_system {
   texture_system texture_system_;
   window window_;
   renderer renderer_;
+  float software_scale_ = 1.0f;
   engine::logger* logger_;
 
   render_system(graphic_context&&, window&&, renderer&&);
@@ -39,10 +41,11 @@ struct render_system {
 
   ~render_system() = default;
 
-  static std::expected<render_system, std::string> create(render_config config);
+  static std::expected<render_system, std::string> create(const render_config& config);
 
   texture_id load_texture(const engine::raw_image& img);
 
+  // destination coordinates use render units, texture offsets use pixels
   void render_rectangle(engine::position pos, engine::rectangle rec,
                         texture_info texture_info) const;
 

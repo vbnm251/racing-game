@@ -82,15 +82,16 @@ struct track_config {
   // TODO: convenient access methods
 };
 
-inline bool flip_h(uint8_t gid_flags) { return gid_flags & 0b1; }
+inline bool flip_h(std::uint8_t gid_flags) { return (gid_flags & 1u) != 0; }
 
-inline bool flip_v(uint8_t gid_flags) { return gid_flags & 0b10; }
+inline bool flip_v(std::uint8_t gid_flags) { return (gid_flags & 2u) != 0; }
 
-inline bool flip_d(uint8_t gid_flags) { return gid_flags & 0b100; }
+inline bool flip_d(std::uint8_t gid_flags) { return (gid_flags & 4u) != 0; }
 
-inline uint8_t extract_flags(std::uint32_t raw_gid) {
-  return (raw_gid & FLIPPED_HORIZONTALLY) | (((raw_gid & FLIPPED_VERTICALLY)) << 1) |
-         (((raw_gid & FLIPPED_DIAGONALLY)) << 2);
+inline std::uint8_t extract_flags(std::uint32_t raw_gid) {
+  return static_cast<std::uint8_t>(((raw_gid & FLIPPED_HORIZONTALLY) != 0 ? 1u : 0u) |
+                                   ((raw_gid & FLIPPED_VERTICALLY) != 0 ? 2u : 0u) |
+                                   ((raw_gid & FLIPPED_DIAGONALLY) != 0 ? 4u : 0u));
 }
 
 inline std::uint32_t strip_flags(std::uint32_t raw_gid) { return raw_gid & ~GID_FLAGS_MASK; }

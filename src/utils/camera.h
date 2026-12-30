@@ -22,6 +22,7 @@ class camera {
   // positive rad spins clockwise
   void rotate(float rad);
   float rotation() const;
+  float rotation_degrees() const;
 
   // scale along world axes before rotating
   // invalid zoom requests leave both axes unchanged
